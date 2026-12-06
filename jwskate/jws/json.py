@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from functools import cached_property
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Any
 
 from binapy import BinaPy
 
@@ -13,7 +13,7 @@ from .compact import JwsCompact
 from .signature import JwsSignature
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping
+    from collections.abc import Callable, Iterable, Mapping
 
     from jwskate.jwk.base import Jwk
 

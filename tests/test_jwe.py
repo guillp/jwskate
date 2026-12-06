@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import SupportsBytes
 
 import pytest
+from binapy import BinaPy
 
 import jwskate.jwa
 from jwskate import (
@@ -815,6 +816,43 @@ def test_decrypt_with_jwkset() -> None:
     jwks = JwkSet(keys=[key_ec, key_rsa])
     jwe = JweCompact.encrypt(b"this_is_a_test", key_ec.public_jwk(), enc="A128GCM")
     assert jwe.decrypt(jwks)
+
+
+def test_password_jwe_p2c_and_salt_limits() -> None:
+    """The 'p2c' and 'p2s' headers are attacker-controlled: apply sane limits on them."""
+    plaintext = b"payload"
+    password = b"secret password"
+    alg = "PBES2-HS256+A128KW"
+    enc = "A128GCM"
+
+    jwe = JweCompact.encrypt_with_password(plaintext, password, alg=alg, enc=enc)
+    assert jwe.decrypt_with_password(password) == plaintext
+
+    def tampered_jwe(**header_changes: object) -> JweCompact:
+        headers = dict(jwe.headers)
+        headers.update(header_changes)
+        return JweCompact.from_parts(
+            headers=headers,
+            cek=jwe.wrapped_cek,
+            iv=jwe.initialization_vector,
+            ciphertext=jwe.ciphertext,
+            tag=jwe.authentication_tag,
+        )
+
+    # a token with an unreasonably large 'p2c' is rejected without deriving the key
+    with pytest.raises(InvalidJwe, match="denial-of-service"):
+        tampered_jwe(p2c=JweCompact.MAX_P2C + 1).decrypt_with_password(password)
+
+    # a token with a too short 'p2s' salt is rejected
+    with pytest.raises(InvalidJwe, match="too short"):
+        tampered_jwe(p2s=BinaPy(b"1234567").to("b64u").ascii()).decrypt_with_password(password)
+
+    # the same limits apply at encryption time
+    with pytest.raises(ValueError, match="at most"):
+        JweCompact.encrypt_with_password(plaintext, password, alg=alg, enc=enc, count=JweCompact.MAX_P2C + 1)
+
+    with pytest.raises(ValueError, match="at least"):
+        JweCompact.encrypt_with_password(plaintext, password, alg=alg, enc=enc, salt=b"1234")
 
 
 def test_decrypt_with_mismatching_key_alg() -> None:

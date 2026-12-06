@@ -92,3 +92,20 @@ Before you submit a pull request, check that it meets these guidelines:
    docstring, and add the feature to the list in README.md.
 3. The pull request should work for Python 3.10+ and for PyPy. Check
    https://github.com/guillp/jwskate/actions and make sure that the tests pass for all supported Python versions.
+
+## Making a Release
+
+Releases are managed by the [release workflow](https://github.com/guillp/jwskate/actions/workflows/release.yml):
+
+1. Bump the version in `pyproject.toml` and update `HISTORY.md`.
+2. Merge the changes into `main`.
+3. Tag the release commit and push the tag:
+
+```
+    $ git tag vX.Y.Z
+    $ git push origin vX.Y.Z
+```
+
+Pushing a `v*.*.*` tag runs the workflow, which verifies that the tag matches the package version, runs the test
+suite, creates the GitHub release (with the wheel and source tarball attached) and publishes the package on PyPI using
+trusted publishing.

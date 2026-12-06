@@ -1,0 +1,69 @@
+# Analyze commits on main and, when there are releasable changes (feat/fix/etc.),
+# bump the version in pyproject.toml, update HISTORY.md, commit, and push a vX.Y.Z tag.
+# Pushing the tag triggers the release & publish workflow.
+
+name: semantic release workflow
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write # required to push the release commit and tag
+
+concurrency:
+  group: semantic-release
+  cancel-in-progress: false
+
+jobs:
+  semantic-release:
+    name: Semantic Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: true
+          fetch-depth: 0 # full history needed for commit analysis and tag detection
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: uv sync --all-extras --dev
+
+      - name: Update AUTHORS.md from git contributors
+        run: |
+          {
+            echo "# Credits"
+            echo ""
+            echo "## Development Lead"
+            echo ""
+            echo "- Guillaume Pujol <guillp.dev@pm.me>"
+            echo ""
+            echo "## Contributors"
+            echo ""
+            git log --format='%an <%ae>' \
+              | grep -vi 'bot' \
+              | grep -vi 'guillaume' \
+              | sort -u \
+              | sed 's/.*/- &/'
+          } > AUTHORS.md
+          if ! git diff --quiet AUTHORS.md; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add AUTHORS.md
+            git commit -m "docs: update AUTHORS.md [skip ci]"
+            git push origin HEAD:main
+          fi
+
+      - name: Run semantic-release
+        run: uv run semantic-release version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

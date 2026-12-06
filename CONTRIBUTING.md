@@ -95,17 +95,12 @@ Before you submit a pull request, check that it meets these guidelines:
 
 ## Making a Release
 
-Releases are managed by the [release workflow](https://github.com/guillp/jwskate/actions/workflows/release.yml):
+Releases are automated with two GitHub Actions workflows:
 
-1. Bump the version in `pyproject.toml` and update `HISTORY.md`.
-2. Merge the changes into `main`.
-3. Tag the release commit and push the tag:
-
-```
-    $ git tag vX.Y.Z
-    $ git push origin vX.Y.Z
-```
-
-Pushing a `v*.*.*` tag runs the workflow, which verifies that the tag matches the package version, runs the test
-suite, creates the GitHub release (with the wheel and source tarball attached) and publishes the package on PyPI using
-trusted publishing.
+1. Go to the [prepare release workflow](https://github.com/guillp/jwskate/actions/workflows/prepare-release.yml) and
+   click "Run workflow". Choose the bump type (`patch`, `minor`, or `major`).
+2. The workflow bumps the version in `pyproject.toml`, updates `HISTORY.md` with the merged PRs since the last
+   release, updates `AUTHORS.md` from the git contributors, commits everything to `main`, and pushes a `vX.Y.Z` tag.
+3. Pushing the tag triggers the [release & publish workflow](https://github.com/guillp/jwskate/actions/workflows/release.yml),
+   which verifies that the tag matches the package version, runs the test suite, creates the GitHub release (with the
+   wheel and source tarball attached) and publishes the package on PyPI using trusted publishing.

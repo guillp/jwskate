@@ -1,5 +1,20 @@
 # History
 
+## 0.13.0 (2026-12-06)
+
+- Define and use dedicated exception classes for most raises (#44)
+- Validate ECDH EPK key type and curve against the recipient key (#56)
+- Bound PBES2 iteration count and enforce minimum salt size (#58)
+- Reject JWE decryption when the key 'alg' parameter mismatches the token alg (#57)
+- Use constant-time comparison for HMAC signature verification (#55)
+- Add support for Python 3.14 and 3.15 (#61)
+- Drop support for Python 3.9 (#60)
+- Migrate from pre-commit to prek (#69)
+- Manage releases with a tag-driven GitHub Actions workflow (#68)
+- QA: betterleaks, typos, validate-pyproject hooks, actionlint, zizmor, biome YAML formatting (#54, #62)
+- Skip Codecov upload on Dependabot PRs (#76)
+- Updated dev dependencies
+
 ## 0.9.0 (2023-07-24)
 - Include `"typ": "JWT"` header by default when signing JWT tokens
 - Added `RSAJwk.from_prime_numbers()` to generate a RSA private key from 2 prime numbers

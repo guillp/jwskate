@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, Any, ClassVar, SupportsBytes
 from binapy import BinaPy
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec, x448, x25519
 from cryptography.hazmat.primitives.serialization import pkcs12
 from typing_extensions import Self, deprecated
 
@@ -874,6 +875,7 @@ class Jwk(BaseJsonDict):
                 msg = "The EPK present in the header is private."
                 raise ValueError(msg)
             epk = epk_jwk.cryptography_key
+            self._check_epk_matches_key(epk)
             if isinstance(key_alg_wrapper, BaseEcdhEs_AesKw):
                 cek = key_alg_wrapper.unwrap_key_with_epk(wrapped_cek, epk, alg=key_alg_wrapper.name)
             else:
@@ -908,6 +910,43 @@ class Jwk(BaseJsonDict):
             raise UnsupportedAlg(msg)  # pragma: no cover
 
         return SymmetricJwk.from_bytes(cek)
+
+    def _check_epk_matches_key(self, epk: Any) -> None:
+        """Check that an EPK from a JWE header is compatible with this key.
+
+        The EPK comes from a token header, which is attacker-controlled. This makes sure its
+        key type and curve match this key, to fail early with a clear error instead of a
+        low-level cryptography error (or a silent cross-curve key agreement attempt).
+
+        Args:
+          epk: the EPK public key, as a `cryptography` key instance
+
+        Raises:
+          ValueError: if the EPK key type or curve does not match this key
+
+        """
+        key = self.cryptography_key
+        if isinstance(key, (ec.EllipticCurvePrivateKey, ec.EllipticCurvePublicKey)):
+            if not isinstance(epk, ec.EllipticCurvePublicKey):
+                msg = f"Invalid 'epk' header: expected an EC public key, got {type(epk).__name__}."
+                raise ValueError(msg)  # noqa: TRY004
+            if epk.curve.name != key.curve.name:
+                msg = (
+                    f"Invalid 'epk' header: EPK is on curve {epk.curve.name!r}, "
+                    f"but this key is on curve {key.curve.name!r}."
+                )
+                raise ValueError(msg)
+        elif isinstance(key, (x25519.X25519PrivateKey, x25519.X25519PublicKey)):
+            if not isinstance(epk, x25519.X25519PublicKey):
+                msg = f"Invalid 'epk' header: expected an X25519 public key, got {type(epk).__name__}."
+                raise ValueError(msg)  # noqa: TRY004
+        elif isinstance(key, (x448.X448PrivateKey, x448.X448PublicKey)):
+            if not isinstance(epk, x448.X448PublicKey):
+                msg = f"Invalid 'epk' header: expected an X448 public key, got {type(epk).__name__}."
+                raise ValueError(msg)  # noqa: TRY004
+        else:
+            msg = f"Unsupported key type for ECDH: {type(key).__name__}"  # pragma: no cover
+            raise ValueError(msg)  # pragma: no cover  # noqa: TRY004
 
     def public_jwk(self) -> Jwk:
         """Return the public Jwk associated with this key.

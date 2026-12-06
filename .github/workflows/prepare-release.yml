@@ -1,0 +1,60 @@
+# Prepare a release: bump the version, update HISTORY.md and AUTHORS.md,
+# commit the changes to main, then create and push the version tag.
+# Pushing the tag triggers the release & publish workflow.
+
+name: prepare release workflow
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump-type:
+        description: "Version bump type"
+        required: true
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+        default: patch
+
+permissions:
+  contents: write # required to push the release commit and tag
+  pull-requests: read # required to generate the changelog from merged PRs
+
+jobs:
+  prepare-release:
+    name: Prepare Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: true
+          fetch-depth: 0 # full history needed for AUTHORS.md and changelog generation
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Bump version and update changelog/authors
+        run: python .github/scripts/prepare_release.py --bump "${{ inputs.bump-type }}"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit and push release changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pyproject.toml HISTORY.md AUTHORS.md
+          git commit -m "chore: prepare release v$(uv run python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")"
+          git push origin HEAD:main
+
+      - name: Create and push version tag
+        run: |
+          version=$(uv run python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          git tag "v$version"
+          git push origin "v$version"

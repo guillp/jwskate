@@ -99,6 +99,23 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
+".github/scripts/**.py" = [
+    "D100",
+    "D101",
+    "D102",
+    "D103",
+    "D104",
+    "INP001",
+    "S603",
+    "S607",
+    "T201",
+    "TRY003",
+    "EM101",
+    "EM102",
+    "DTZ011",
+    "PLR0913",
+    "PLR0915",
+]
 "tests/**.py" = [
     "ARG001",
     "B018",

@@ -1,40 +1,40 @@
 name: Pre-commit auto-update
 
 on:
-    schedule:
-        - cron: "0 2 * * 1"
+  schedule:
+    - cron: "0 2 * * 1"
 
 permissions:
-    contents: write
-    pull-requests: write
+  contents: write
+  pull-requests: write
 
 jobs:
-    auto-update:
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-              with:
-                  persist-credentials: false
+  auto-update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
 
-            - name: Set up Python
-              uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
-              with:
-                  python-version: "3.12"
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
 
-            - name: Install pre-commit
-              run: pip install 'pre-commit<4'
+      - name: Install pre-commit
+        run: pip install 'pre-commit<4'
 
-            - name: Run pre-commit autoupdate
-              run: pre-commit autoupdate
+      - name: Run pre-commit autoupdate
+        run: pre-commit autoupdate
 
-            - name: Create Pull Request
-              uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7
-              with:
-                  token: ${{ secrets.CPR_GITHUB_TOKEN }}
-                  branch: update/pre-commit-autoupdate
-                  title: Auto-update pre-commit hooks
-                  commit-message: Auto-update pre-commit hooks
-                  body: |
-                      Update versions of tools in pre-commit
-                      configs to latest version
-                  labels: dependencies
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7
+        with:
+          token: ${{ secrets.CPR_GITHUB_TOKEN }}
+          branch: update/pre-commit-autoupdate
+          title: Auto-update pre-commit hooks
+          commit-message: Auto-update pre-commit hooks
+          body: |
+            Update versions of tools in pre-commit
+            configs to latest version
+          labels: dependencies

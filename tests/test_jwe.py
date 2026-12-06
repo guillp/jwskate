@@ -14,6 +14,7 @@ from jwskate import (
     Jwk,
     JwkSet,
     KeyManagementAlgs,
+    MismatchingAlg,
     RSAJwk,
     SymmetricJwk,
     UnsupportedAlg,
@@ -852,3 +853,25 @@ def test_password_jwe_p2c_and_salt_limits() -> None:
 
     with pytest.raises(ValueError, match="at least"):
         JweCompact.encrypt_with_password(plaintext, password, alg=alg, enc=enc, salt=b"1234")
+
+
+def test_decrypt_with_mismatching_key_alg() -> None:
+    """A key with an 'alg' parameter must not decrypt tokens using a different alg."""
+    key = RSAJwk.generate(key_size=2048)
+    token = JweCompact.encrypt(b"payload", key.public_jwk(), alg="RSA-OAEP-256", enc="A256GCM")
+
+    # a key with no 'alg' parameter can decrypt using the alg from the token
+    assert token.decrypt(key) == b"payload"
+
+    # a key with the matching 'alg' parameter can decrypt as well
+    matching_key = Jwk({**key, "alg": "RSA-OAEP-256"})
+    assert token.decrypt(matching_key) == b"payload"
+
+    # but a key provisioned for a different alg must be rejected
+    mismatching_key = Jwk({**key, "alg": "RSA-OAEP"})
+    with pytest.raises(MismatchingAlg):
+        token.decrypt(mismatching_key)
+
+    # the key alg takes precedence, even if the token alg is explicitly allowed by the caller
+    with pytest.raises(MismatchingAlg):
+        token.decrypt(mismatching_key, alg="RSA-OAEP-256")

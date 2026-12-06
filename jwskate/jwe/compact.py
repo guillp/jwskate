@@ -15,7 +15,7 @@ from jwskate.jwa import (
     Pbes2_HS512_A256KW,
 )
 from jwskate.jwk import Jwk, JwkSet, SymmetricJwk, to_jwk
-from jwskate.jwk.alg import select_alg_class, select_alg_classes
+from jwskate.jwk.alg import MismatchingAlg, select_alg_class, select_alg_classes
 from jwskate.token import BaseCompactToken
 
 if TYPE_CHECKING:
@@ -214,6 +214,9 @@ separated by dots."""
         Returns:
             the unwrapped CEK
 
+        Raises:
+            MismatchingAlg: if the key has an `alg` parameter that is different from the `alg` used in this token.
+
         """
         if isinstance(key, JwkSet):  # noqa: SIM108
             jwk = key.get_jwk_by_kid(self.kid)
@@ -227,6 +230,12 @@ separated by dots."""
             algs=algs,
             strict=True,
         )
+
+        # A key with an 'alg' parameter must not be used with a different alg.
+        # The alg selection in recipient_key() only warns on mismatch, so enforce it here.
+        if jwk.alg is not None and jwk.alg != self.alg:
+            raise MismatchingAlg(jwk.alg, self.alg)
+
         return jwk.recipient_key(self.wrapped_cek, **self.headers)
 
     def decrypt(

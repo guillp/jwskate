@@ -6,9 +6,9 @@ name: dev workflow
 on:
   # Triggers the workflow on push or pull request events but only for the main branch
   push:
-    branches: [ main, release ]
+    branches: [main, release]
   pull_request:
-    branches: [ main, release ]
+    branches: [main, release]
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
@@ -21,11 +21,12 @@ jobs:
     strategy:
       matrix:
         python-version:
-          - '3.9'
-          - '3.10'
-          - '3.11'
-          - '3.12'
-          - '3.13'
+          - "3.10"
+          - "3.11"
+          - "3.12"
+          - "3.13"
+          - "3.14"
+          - "3.15"
         os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
 
@@ -36,11 +37,11 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v6
         with:
-            enable-cache: true
-            cache-dependency-glob: "uv.lock"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
       - uses: actions/setup-python@v5
         with:
-            python-version: ${{ matrix.python-version }}
+          python-version: ${{ matrix.python-version }}
 
       - name: Install dependencies
         run: uv sync --all-extras --dev
@@ -60,7 +61,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-              uv sync --all-extras --dev
+          uv sync --all-extras --dev
 
       - name: Run tests with coverage
         run: uv run pytest --cov=jwskate --cov-report=xml
@@ -77,4 +78,3 @@ jobs:
           fail_ci_if_error: true
           files: coverage.xml
           verbose: true
-

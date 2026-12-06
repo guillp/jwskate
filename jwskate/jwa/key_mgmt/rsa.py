@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, SupportsBytes
+from typing import TYPE_CHECKING, SupportsBytes
 
 from binapy import BinaPy
 from cryptography.hazmat.primitives import hashes
@@ -11,6 +11,9 @@ from typing_extensions import Self, override
 
 from jwskate.jwa.base import BaseAsymmetricAlg, BaseKeyManagementAlg
 
+if TYPE_CHECKING:
+    from cryptography.hazmat.primitives.asymmetric.padding import AsymmetricPadding
+
 
 class BaseRsaKeyWrap(
     BaseKeyManagementAlg,
@@ -18,7 +21,7 @@ class BaseRsaKeyWrap(
 ):
     """Base class for RSA Key Wrapping algorithms."""
 
-    padding: Any
+    padding: AsymmetricPadding
 
     name: str
     description: str

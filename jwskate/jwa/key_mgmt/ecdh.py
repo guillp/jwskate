@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, SupportsBytes, Union
+from typing import Any, SupportsBytes
 
 from binapy import BinaPy
 from cryptography.hazmat.primitives import hashes
@@ -18,8 +18,8 @@ from .aeskw import A128KW, A192KW, A256KW, BaseAesKeyWrap
 class EcdhEs(
     BaseKeyManagementAlg,
     BaseAsymmetricAlg[
-        Union[ec.EllipticCurvePrivateKey, x25519.X25519PrivateKey, x448.X448PrivateKey],
-        Union[ec.EllipticCurvePublicKey, x25519.X25519PublicKey, x448.X448PublicKey],
+        ec.EllipticCurvePrivateKey | x25519.X25519PrivateKey | x448.X448PrivateKey,
+        ec.EllipticCurvePublicKey | x25519.X25519PublicKey | x448.X448PublicKey,
     ],
 ):
     """Elliptic Curve Diffie-Hellman Ephemeral Static key agreement using Concat KDF."""
@@ -59,7 +59,7 @@ class EcdhEs(
         algorithm_id = BinaPy.from_int(len(alg), length=4) + BinaPy(alg)
         partyuinfo = BinaPy.from_int(len(apu), length=4) + apu
         partyvinfo = BinaPy.from_int(len(apv), length=4) + apv
-        supppubinfo = BinaPy.from_int(key_size or key_size, length=4)
+        supppubinfo = BinaPy.from_int(key_size, length=4)
         otherinfo = b"".join((algorithm_id, partyuinfo, partyvinfo, supppubinfo))
         return BinaPy(otherinfo)
 
@@ -141,7 +141,8 @@ class EcdhEs(
             return x25519.X25519PrivateKey.generate()
         if isinstance(self.key, (x448.X448PublicKey, x448.X448PrivateKey)):
             return x448.X448PrivateKey.generate()
-        raise NotImplementedError
+        msg = f"Unsupported key type for EPK generation: {type(self.key)}"
+        raise NotImplementedError(msg)
 
     def sender_key(
         self,

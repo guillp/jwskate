@@ -43,7 +43,7 @@ markdown_extensions:
   - toc:
       baselevel: 2
       permalink: true
-      slugify: !!python/object/apply:pymdownx.slugs.slugify {kwds: {case: lower}}
+      slugify: !!python/object/apply:pymdownx.slugs.slugify { kwds: { case: lower } }
   - meta
 plugins:
   - include-markdown
@@ -59,4 +59,4 @@ extra:
     - icon: material/email
       link: "mailto:guill.p.linux@gmail.com"
 watch:
-- jwskate
+  - jwskate

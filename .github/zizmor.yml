@@ -1,0 +1,10 @@
+# zizmor configuration
+# https://docs.zizmor.sh/configuration/
+rules:
+  cache-poisoning:
+    ignore:
+      # The test job's uv cache only feeds test runs: none of its outputs are
+      # published or consumed elsewhere. Poisoning the cache requires write access
+      # to this repository, at which point the cache is the least of our concerns.
+      # The artifact-publishing jobs (coverage_tests, release) have caching disabled.
+      - dev.yml:37

@@ -100,8 +100,8 @@ class JwsCompact(BaseCompactToken):
     @classmethod
     def from_parts(
         cls,
-        signed_part: bytes | SupportsBytes | str,
-        signature: bytes | SupportsBytes,
+        signed_part: bytes | SupportsBytes | str | bytearray,
+        signature: bytes | SupportsBytes | bytearray,
     ) -> JwsCompact:
         """Construct a JWS token based on its signed part and signature values.
 

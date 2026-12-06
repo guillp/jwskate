@@ -90,3 +90,34 @@ hooks = [
     name = "🔒 GitHub Actions · zizmor · Security audit workflow files"
   }
 ]
+
+[[repos]]
+repo = "https://github.com/betterleaks/betterleaks"
+rev = "v1.10.1"
+hooks = [
+  {
+    id = "betterleaks",
+    name = "🔐 Security · Betterleaks · Detect hardcoded secrets"
+  }
+]
+
+[[repos]]
+repo = "https://github.com/crate-ci/typos"
+rev = "v1.53.0"
+hooks = [
+  {
+    id = "typos",
+    name = "📝 Typos · typos · Spell check source code"
+  }
+]
+
+[[repos]]
+repo = "https://github.com/abravalheri/validate-pyproject"
+rev = "v0.25"
+hooks = [
+  {
+    id = "validate-pyproject",
+    name = "🐍 Python · Validate pyproject.toml",
+    additional_dependencies = ["validate-pyproject-schema-store[all]"]
+  }
+]

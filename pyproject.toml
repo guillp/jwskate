@@ -37,7 +37,7 @@ exclude = [
     "/tests",
     ".gitignore",
     ".editorconfig",
-    ".pre-commit-config.yaml",
+    "prek.toml",
 ]
 
 [build-system]
@@ -49,7 +49,7 @@ build-backend = "hatchling.build"
 dev = [
     "coverage[toml]>=7.6.1",
     "jwcrypto>=1.5.6",
-    "pre-commit>=4.0.0",
+    "prek>=0.2.0",
     "pytest-cov>=6.0.0",
     "pytest>=8.3.3",
     "pytest-freezer>=0.4.8",

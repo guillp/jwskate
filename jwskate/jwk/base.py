@@ -571,7 +571,7 @@ class Jwk(BaseJsonDict):
         return select_alg_class(self.KEY_MANAGEMENT_ALGORITHMS, jwk_alg=self.alg, alg=alg)
 
     def signature_wrapper(self, alg: str | None = None) -> BaseSignatureAlg:
-        """Initialize a  key management wrapper with this key.
+        """Initialize a signature wrapper with this key.
 
         This returns an instance of a `BaseSignatureAlg` subclass.
 

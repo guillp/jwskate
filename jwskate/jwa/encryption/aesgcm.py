@@ -67,7 +67,7 @@ class BaseAESGCM(BaseAESEncryptionAlg):
           ciphertext: the data to decrypt
           auth_tag: the Authentication Tag
           iv: the Initialization Vector
-          aad: the Additional Authentication Tag
+          aad: the Additional Authenticated Data
 
         Returns:
             the decrypted data

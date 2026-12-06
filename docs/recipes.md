@@ -325,15 +325,15 @@ sig_key = Jwk.generate(alg="ES256")  # choose your own signature alg!
 
 claims = {"iss": "my_issuer", "iat": 1695715510, "sub": "my_sub"}
 
-signed_and_encryted_jwt = Jwt.sign(claims, key=sig_key).encrypt(  # this signs a JWT
+signed_and_encrypted_jwt = Jwt.sign(claims, key=sig_key).encrypt(  # this signs a JWT
     key=enc_key.public_jwk(), enc="A256GCM"
 )  # this encrypts the signed JWT into a JWE. Choose your own encryption alg!
 
-print(signed_and_encryted_jwt)
+print(signed_and_encrypted_jwt)
 # eyJjdHkiOiJKV1QiLCJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJSOS05eExHb052M3JhVGp6bUJndXFoZUU0NlBCbVB3VnVSc2lGVkllQnVZIiwieSI6Il8tS2txYXNtR0E1M2g5RTB4MTF2QmlEQ1g1M3M4Qi1TZTdvR0M4OW5yR0EifSwiYWxnIjoiRUNESC1FUytBMTI4S1ciLCJlbmMiOiJBMjU2R0NNIn0.KJSBiz5MkCy-YojozYgs5wn14T4llyI-MQBtkkzQpeHx7NPEhxUieA.x-flJmO6j5fX1ayE.LgpTlnZ6t01rO_ojhpep8RVxvI0ijdV_PbR6JcolTp7e327QpSsLgEA6_gllMO6_oxSPiqFwNgU-FkQhInT1FGZWKc04EA1coAsvmkDykshKWxiSC4LimYkqi-YOSQW7K9IBuMdMyEY6gYEj-znsY1HbYrh3nhS8_03QRbK56fJYIYcLUhkbcZBe3nHdD5kqNNigCuMW8ENo7M6jT53ZC__lYUyVIc-_JLZGUCGCEbJB--1ctFYDA4Iwyvxhk-wi.esupByQ5sWTq2lvzyNLi4w
 
 print(
-    signed_and_encryted_jwt.headers
+    signed_and_encrypted_jwt.headers
 )  # note that this header is generated automatically, including the ephemeral public key (epk)
 # {'cty': 'JWT', # the inner content-type is JWT
 # 'epk': {'kty': 'EC', 'crv': 'P-256', 'x': 'R9-9xLGoNv3raTjzmBguqheE46PBmPwVuRsiFVIeBuY', 'y': '_-KkqasmGA53h9E0x11vBiDCX53s8B-Se7oGC89nrGA'},
@@ -341,7 +341,7 @@ print(
 # 'enc': 'A256GCM'}
 
 # to decode and verify the inner signed JWT:
-inner_signed_jwt = signed_and_encryted_jwt.decrypt_jwt(enc_key).verify(
+inner_signed_jwt = signed_and_encrypted_jwt.decrypt_jwt(enc_key).verify(
     sig_key.public_jwk()
 )
 

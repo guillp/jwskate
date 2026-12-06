@@ -86,7 +86,7 @@ def select_alg_class(
         msg = "No possible algorithms to choose from!"
         raise ValueError(msg)
 
-    choosen_alg: str
+    chosen_alg: str
     if jwk_alg is not None:
         if alg is not None:
             if jwk_alg != alg:
@@ -97,11 +97,11 @@ def select_alg_class(
                     f" but requested algorithm is '{alg}'.",
                     stacklevel=3,
                 )
-            choosen_alg = alg
+            chosen_alg = alg
         else:
-            choosen_alg = jwk_alg
+            chosen_alg = jwk_alg
     elif alg is not None:
-        choosen_alg = alg
+        chosen_alg = alg
     else:
         msg = (
             "This key doesn't have an 'alg' parameter specifying which algorithm to use with that key, "
@@ -110,9 +110,9 @@ def select_alg_class(
         raise ExpectedAlgRequired(msg)
 
     try:
-        return supported_algs[choosen_alg]
+        return supported_algs[chosen_alg]
     except KeyError:
-        raise UnsupportedAlg(alg=choosen_alg, supported_algs=tuple(supported_algs)) from None
+        raise UnsupportedAlg(alg=chosen_alg, supported_algs=tuple(supported_algs)) from None
 
 
 def select_alg_classes(

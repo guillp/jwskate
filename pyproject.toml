@@ -126,6 +126,12 @@ ignore-decorators = ['override']
 max-args = 10
 
 
+[tool.typos]
+files.extend-exclude = ["tests/", "uv.lock"]
+
+[tool.typos.default]
+extend-ignore-re = ["\\bpn\\b", "\\bPN\\b", "[A-Za-z0-9_-]{20,}", "R@nd0m"]
+
 [tool.coverage.run]
 omit = ["tests/"]
 

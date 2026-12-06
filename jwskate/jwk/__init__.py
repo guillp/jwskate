@@ -9,7 +9,16 @@ from .alg import (
     select_alg_class,
     select_alg_classes,
 )
-from .base import InvalidJwk, Jwk, UnsupportedKeyType, to_jwk
+from .base import (
+    InvalidJwk,
+    InvalidParameter,
+    Jwk,
+    MissingParameter,
+    ParameterError,
+    UnsupportedKeyType,
+    UnsupportedThumbprintHashAlg,
+    to_jwk,
+)
 from .ec import ECJwk, UnsupportedEllipticCurve
 from .jwks import JwkSet, NoKeyFoundWithThisKid
 from .oct import SymmetricJwk
@@ -20,17 +29,21 @@ __all__ = [
     "ECJwk",
     "ExpectedAlgRequired",
     "InvalidJwk",
+    "InvalidParameter",
     "Jwk",
     "JwkSet",
     "MismatchingAlg",
+    "MissingParameter",
     "NoKeyFoundWithThisKid",
     "OKPJwk",
+    "ParameterError",
     "RSAJwk",
     "SymmetricJwk",
     "UnsupportedAlg",
     "UnsupportedEllipticCurve",
     "UnsupportedKeyType",
     "UnsupportedOKPCurve",
+    "UnsupportedThumbprintHashAlg",
     "select_alg_class",
     "select_alg_classes",
     "to_jwk",

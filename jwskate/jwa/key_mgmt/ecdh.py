@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, SupportsBytes, Union
+from typing import Any, SupportsBytes
 
 from binapy import BinaPy
 from cryptography.hazmat.primitives import hashes
@@ -18,8 +18,8 @@ from .aeskw import A128KW, A192KW, A256KW, BaseAesKeyWrap
 class EcdhEs(
     BaseKeyManagementAlg,
     BaseAsymmetricAlg[
-        Union[ec.EllipticCurvePrivateKey, x25519.X25519PrivateKey, x448.X448PrivateKey],
-        Union[ec.EllipticCurvePublicKey, x25519.X25519PublicKey, x448.X448PublicKey],
+        ec.EllipticCurvePrivateKey | x25519.X25519PrivateKey | x448.X448PrivateKey,
+        ec.EllipticCurvePublicKey | x25519.X25519PublicKey | x448.X448PublicKey,
     ],
 ):
     """Elliptic Curve Diffie-Hellman Ephemeral Static key agreement using Concat KDF."""

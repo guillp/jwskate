@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import SupportsBytes, Union
+from typing import SupportsBytes
 
 from binapy import BinaPy
 from cryptography import exceptions
@@ -15,8 +15,8 @@ from jwskate.jwa.base import BaseAsymmetricAlg, BaseSignatureAlg
 
 class EdDsa(
     BaseAsymmetricAlg[
-        Union[ed25519.Ed25519PrivateKey, ed448.Ed448PrivateKey],
-        Union[ed25519.Ed25519PublicKey, ed448.Ed448PublicKey],
+        ed25519.Ed25519PrivateKey | ed448.Ed448PrivateKey,
+        ed25519.Ed25519PublicKey | ed448.Ed448PublicKey,
     ],
     BaseSignatureAlg,
 ):

@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any, SupportsBytes
 
 from binapy import BinaPy
 
+from jwskate.exceptions import JwskateError
 from jwskate.jwa import (
     BasePbes2,
     Pbes2_HS256_A128KW,
@@ -24,8 +25,12 @@ if TYPE_CHECKING:
     from jwskate.jwt import SignedJwt
 
 
-class InvalidJwe(ValueError):
+class InvalidJwe(JwskateError):
     """Raised when an invalid JWE token is parsed."""
+
+    def __init__(self, message: str, token: Any) -> None:
+        super().__init__(f"Invalid JWE: {message}")
+        self.token = token
 
 
 class JweCompact(BaseCompactToken):
@@ -47,51 +52,52 @@ class JweCompact(BaseCompactToken):
 
         parts = BinaPy(self.value).split(b".")
         if len(parts) != 5:  # noqa: PLR2004
-            msg = """Invalid JWE: a JWE must contain:
+            msg = """a JWE must contain:
     - a header,
-    - an encrypted key,
+    - an encrypted key (CEK),
     - an IV,
     - a ciphertext
     - an authentication tag
-separated by dots."""
-            raise InvalidJwe(msg)
+separated by dots.
+There must be 4 dots in total."""
+            raise InvalidJwe(msg, self)
 
         header, cek, iv, ciphertext, auth_tag = parts
         try:
             headers = header.decode_from("b64u").parse_from("json")
         except ValueError as exc:
-            msg = "Invalid JWE header: it must be a Base64URL-encoded JSON object."
-            raise InvalidJwe(msg) from exc
+            msg = "header part (before the first dot) must be a Base64URL-encoded JSON object."
+            raise InvalidJwe(msg, self) from exc
         enc = headers.get("enc")
         if enc is None or not isinstance(enc, str):
-            msg = "Invalid JWE header: this JWE doesn't have a valid 'enc' header."
-            raise InvalidJwe(msg)
+            msg = "this JWE does not have a valid 'enc' header."
+            raise InvalidJwe(msg, self)
         self.headers = headers
         self.additional_authenticated_data = header
 
         try:
             self.wrapped_cek = cek.decode_from("b64u")
         except ValueError as exc:
-            msg = "Invalid JWE CEK: it must be a Base64URL-encoded binary data."
-            raise InvalidJwe(msg) from exc
+            msg = "CEK part (between first and second dots) must be a Base64URL-encoded binary data."
+            raise InvalidJwe(msg, self) from exc
 
         try:
             self.initialization_vector = iv.decode_from("b64u")
         except ValueError as exc:
-            msg = "Invalid JWE IV: it must be a Base64URL-encoded binary data."
-            raise InvalidJwe(msg) from exc
+            msg = "IV part (between second and third dots) must be a Base64URL-encoded binary data."
+            raise InvalidJwe(msg, self) from exc
 
         try:
             self.ciphertext = ciphertext.decode_from("b64u")
         except ValueError as exc:
-            msg = "Invalid JWE ciphertext: it must be a Base64URL-encoded binary data."
-            raise InvalidJwe(msg) from exc
+            msg = "Ciphertext (between third and fourth dots) must be a Base64URL-encoded binary data."
+            raise InvalidJwe(msg, self) from exc
 
         try:
             self.authentication_tag = BinaPy(auth_tag).decode_from("b64u")
         except ValueError as exc:
-            msg = "Invalid JWE authentication tag: it must be a Base64URL-encoded binary data."
-            raise InvalidJwe(msg) from exc
+            msg = "Authentication Tag (after fourth and last dot) must be a Base64URL-encoded binary data."
+            raise InvalidJwe(msg, self) from exc
 
     @classmethod
     def from_parts(
@@ -140,9 +146,6 @@ separated by dots."""
 
         Returns:
             the enc value
-
-        Raises:
-            AttributeError: if there is no enc header or it is not a string
 
         """
         return self.get_header("enc")  # type: ignore[no-any-return]
@@ -382,28 +385,25 @@ separated by dots."""
 
         p2s = self.headers.get("p2s")
         if p2s is None:
-            msg = "Invalid JWE: a required 'p2s' header is missing."
-            raise InvalidJwe(msg)
+            msg = "a required 'p2s' header is missing."
+            raise InvalidJwe(msg, self)
         salt = BinaPy(p2s).decode_from("b64u")
         if len(salt) < BasePbes2.MIN_SALT_SIZE:
-            msg = (
-                f"Invalid JWE: the 'p2s' header is too short. PBES2 salts must be at least "
-                f"{BasePbes2.MIN_SALT_SIZE} bytes long."
-            )
-            raise InvalidJwe(msg)
+            msg = f"the 'p2s' header is too short. PBES2 salts must be at least {BasePbes2.MIN_SALT_SIZE} bytes long."
+            raise InvalidJwe(msg, self)
         p2c = self.headers.get("p2c")
         if p2c is None:
-            msg = "Invalid JWE: a required 'p2c' header is missing."
-            raise InvalidJwe(msg)
+            msg = "a required 'p2c' header is missing."
+            raise InvalidJwe(msg, self)
         if not isinstance(p2c, int) or p2c < 1:
-            msg = "Invalid JWE: invalid value for the 'p2c' header, must be a positive integer."
-            raise InvalidJwe(msg)
+            msg = "value for the 'p2c' header must be a positive integer."
+            raise InvalidJwe(msg, self)
         if p2c > self.MAX_P2C:
             msg = (
-                f"Invalid JWE: the 'p2c' header value ({p2c}) is too large. "
+                f"the 'p2c' header value ({p2c}) is too large. "
                 f"At most {self.MAX_P2C} iterations are accepted, as protection against denial-of-service."
             )
-            raise InvalidJwe(msg)
+            raise InvalidJwe(msg, self)
 
         wrapper = keyalg(password)
         cek = wrapper.unwrap_key(self.wrapped_cek, salt=salt, count=p2c)

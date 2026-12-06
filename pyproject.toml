@@ -37,7 +37,7 @@ exclude = [
     "/tests",
     ".gitignore",
     ".editorconfig",
-    ".pre-commit-config.yaml",
+    "prek.toml",
 ]
 
 [build-system]

@@ -59,7 +59,7 @@ class EcdhEs(
         algorithm_id = BinaPy.from_int(len(alg), length=4) + BinaPy(alg)
         partyuinfo = BinaPy.from_int(len(apu), length=4) + apu
         partyvinfo = BinaPy.from_int(len(apv), length=4) + apv
-        supppubinfo = BinaPy.from_int(key_size or key_size, length=4)
+        supppubinfo = BinaPy.from_int(key_size, length=4)
         otherinfo = b"".join((algorithm_id, partyuinfo, partyvinfo, supppubinfo))
         return BinaPy(otherinfo)
 
@@ -141,7 +141,8 @@ class EcdhEs(
             return x25519.X25519PrivateKey.generate()
         if isinstance(self.key, (x448.X448PublicKey, x448.X448PrivateKey)):
             return x448.X448PrivateKey.generate()
-        raise NotImplementedError
+        msg = f"Unsupported key type for EPK generation: {type(self.key)}"
+        raise NotImplementedError(msg)
 
     def sender_key(
         self,

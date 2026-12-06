@@ -847,16 +847,16 @@ wheels = [
 
 [[package]]
 name = "pytest-mypy"
-version = "1.0.0"
+version = "1.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "filelock" },
     { name = "mypy" },
     { name = "pytest" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6b/32/378824e189749d88542f3a68c2c5d2c2c11a2a5d1f7358690249bc684457/pytest_mypy-1.0.0.tar.gz", hash = "sha256:e284a2e8d27bc16a3069c34ab601b2f48fceba9bd435d65f69b7d8f41c373d6e", size = 15877, upload-time = "2025-03-28T15:47:31.067Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/83/c4/a6970cb4cdb1e8f28220b0de998b6212fa3255a52f38b88794cdc96389cb/pytest_mypy-1.1.0.tar.gz", hash = "sha256:b9f4237c0311eec507c48986dde2d776f399c98fdb92dae5c93f96c19bcae0e4", size = 16666, upload-time = "2026-10-22T19:38:25.439Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/92/1a/4f103f68396860c144dc03f2982721c6ff363ce642bc256451adfe608df0/pytest_mypy-1.0.0-py3-none-any.whl", hash = "sha256:790e52df3e872e0ade7a76cacf7257aae6d093bebab7837024d418fd01c30ccf", size = 8693, upload-time = "2025-03-28T15:47:30.06Z" },
+    { url = "https://files.pythonhosted.org/packages/60/83/0ee8e5dd1fb69b1429a251cb7b6e52882f7e14b14b01fa2a5f1d6fc141d4/pytest_mypy-1.1.0-py3-none-any.whl", hash = "sha256:4f0e3cc7be0825188a427811a8fd0fd83afc010b0ea167a273180b81fbd7d8b5", size = 8610, upload-time = "2026-10-22T19:38:24.554Z" },
 ]
 
 [[package]]

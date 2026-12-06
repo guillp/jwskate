@@ -15,7 +15,7 @@ from jwskate.jwa import (
     Pbes2_HS512_A256KW,
 )
 from jwskate.jwk import Jwk, JwkSet, SymmetricJwk, to_jwk
-from jwskate.jwk.alg import select_alg_class, select_alg_classes
+from jwskate.jwk.alg import MismatchingAlg, select_alg_class, select_alg_classes
 from jwskate.token import BaseCompactToken
 
 if TYPE_CHECKING:
@@ -37,6 +37,10 @@ class JweCompact(BaseCompactToken):
             Pass a negative or 0 value to disable this check.
 
     """
+
+    MAX_P2C = 10_000_000
+    """Maximum accepted PBES2 iteration count, as protection against denial-of-service
+    with tokens using an unreasonable 'p2c' header."""
 
     def __init__(self, value: bytes | str, max_size: int = 16 * 1024) -> None:
         super().__init__(value, max_size=max_size)
@@ -210,6 +214,9 @@ separated by dots."""
         Returns:
             the unwrapped CEK
 
+        Raises:
+            MismatchingAlg: if the key has an `alg` parameter that is different from the `alg` used in this token.
+
         """
         if isinstance(key, JwkSet):  # noqa: SIM108
             jwk = key.get_jwk_by_kid(self.kid)
@@ -223,6 +230,12 @@ separated by dots."""
             algs=algs,
             strict=True,
         )
+
+        # A key with an 'alg' parameter must not be used with a different alg.
+        # The alg selection in recipient_key() only warns on mismatch, so enforce it here.
+        if jwk.alg is not None and jwk.alg != self.alg:
+            raise MismatchingAlg(jwk.alg, self.alg)
+
         return jwk.recipient_key(self.wrapped_cek, **self.headers)
 
     def decrypt(
@@ -306,7 +319,8 @@ separated by dots."""
 
         Raises:
             UnsupportedAlg: if the key management alg is not supported
-            ValueError: if the `count` parameter is not a positive integer
+            ValueError: if the `count` parameter is not a positive integer, is too large,
+                or if the `salt` parameter is too short
 
         """
         keyalg = select_alg_class(cls.PBES2_ALGORITHMS, alg=alg)
@@ -320,12 +334,21 @@ separated by dots."""
         wrapper = keyalg(password)
         if salt is None:
             salt = wrapper.generate_salt()
+        elif len(salt) < BasePbes2.MIN_SALT_SIZE:
+            msg = f"PBES2 salts must be at least {BasePbes2.MIN_SALT_SIZE} bytes long."
+            raise ValueError(msg)
 
         if count < 1:
             msg = "PBES2 iteration count must be a positive integer, with a minimum recommended value of 1000."
             raise ValueError(msg)
         if count < 1000:  # noqa: PLR2004
             warnings.warn("PBES2 iteration count should be > 1000.", stacklevel=2)
+        if count > cls.MAX_P2C:
+            msg = (
+                f"PBES2 iteration count must be at most {cls.MAX_P2C}, as protection against "
+                "denial-of-service. Tokens using a larger count are also rejected at decryption time."
+            )
+            raise ValueError(msg)
 
         wrapped_cek = wrapper.wrap_key(cek, salt=salt, count=count)
 
@@ -347,7 +370,7 @@ separated by dots."""
 
         Raises:
             UnsupportedAlg: if the token key management algorithm is not supported
-            AttributeError: if the token misses the PBES2-related headers
+            InvalidJwe: if the token misses the PBES2-related headers, or if their values are invalid
 
         """
         keyalg = select_alg_class(
@@ -362,12 +385,24 @@ separated by dots."""
             msg = "Invalid JWE: a required 'p2s' header is missing."
             raise InvalidJwe(msg)
         salt = BinaPy(p2s).decode_from("b64u")
+        if len(salt) < BasePbes2.MIN_SALT_SIZE:
+            msg = (
+                f"Invalid JWE: the 'p2s' header is too short. PBES2 salts must be at least "
+                f"{BasePbes2.MIN_SALT_SIZE} bytes long."
+            )
+            raise InvalidJwe(msg)
         p2c = self.headers.get("p2c")
         if p2c is None:
             msg = "Invalid JWE: a required 'p2c' header is missing."
             raise InvalidJwe(msg)
         if not isinstance(p2c, int) or p2c < 1:
             msg = "Invalid JWE: invalid value for the 'p2c' header, must be a positive integer."
+            raise InvalidJwe(msg)
+        if p2c > self.MAX_P2C:
+            msg = (
+                f"Invalid JWE: the 'p2c' header value ({p2c}) is too large. "
+                f"At most {self.MAX_P2C} iterations are accepted, as protection against denial-of-service."
+            )
             raise InvalidJwe(msg)
 
         wrapper = keyalg(password)

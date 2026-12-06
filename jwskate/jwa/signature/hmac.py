@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import SupportsBytes
 
 from binapy import BinaPy
-from cryptography.hazmat.primitives import hashes, hmac
+from cryptography.hazmat.primitives import constant_time, hashes, hmac
 from typing_extensions import override
 
 from jwskate.jwa.base import BaseSignatureAlg, BaseSymmetricAlg
@@ -43,7 +43,7 @@ class BaseHMACSigAlg(BaseSymmetricAlg, BaseSignatureAlg):
             signature = bytes(signature)
 
         candidate_signature = self.sign(data)
-        return candidate_signature == signature
+        return constant_time.bytes_eq(bytes(candidate_signature), signature)
 
 
 class HS256(BaseHMACSigAlg):

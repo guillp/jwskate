@@ -4,7 +4,7 @@
 
 [[repos]]
 repo = "https://github.com/pre-commit/pre-commit-hooks"
-rev = "v5.0.0"
+rev = "v6.0.0"
 hooks = [
   {
     id = "trailing-whitespace",
@@ -28,7 +28,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/astral-sh/ruff-pre-commit"
-rev = "v0.11.2"
+rev = "v0.17.6"
 hooks = [
   {
     id = "ruff",
@@ -39,7 +39,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/pre-commit/mirrors-mypy"
-rev = "v1.15.0"
+rev = "v2.4.1"
 hooks = [
   {
     id = "mypy",
@@ -93,7 +93,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/betterleaks/betterleaks"
-rev = "v1.10.1"
+rev = "v2.0.0-rc.17"
 hooks = [
   {
     id = "betterleaks",
@@ -113,7 +113,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/abravalheri/validate-pyproject"
-rev = "v0.25"
+rev = "v0.27"
 hooks = [
   {
     id = "validate-pyproject",

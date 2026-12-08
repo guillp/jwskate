@@ -188,7 +188,7 @@ class ECJwk(Jwk):
                 raise UnsupportedAlg(alg)
 
         key = ec.generate_private_key(curve.cryptography_curve)
-        pn = key.private_numbers()  # type: ignore[attr-defined]
+        pn = key.private_numbers()
         x = pn.public_numbers.x
         y = pn.public_numbers.y
         d = pn.private_value
@@ -225,7 +225,7 @@ class ECJwk(Jwk):
         y = BinaPy.from_int(public_numbers.y, length=crv.coordinate_size).to("b64u").ascii()
         parameters = {"kty": KeyTypes.EC, "crv": crv.name, "x": x, "y": y, **kwargs}
         if isinstance(cryptography_key, ec.EllipticCurvePrivateKey):
-            pn = cryptography_key.private_numbers()  # type: ignore[attr-defined]
+            pn = cryptography_key.private_numbers()
             d = BinaPy.from_int(pn.private_value, length=crv.coordinate_size).to("b64u").ascii()
             parameters["d"] = d
 

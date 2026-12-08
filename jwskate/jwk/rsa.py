@@ -77,7 +77,7 @@ class RSAJwk(Jwk):
     @override
     def from_cryptography_key(cls, cryptography_key: Any, **kwargs: Any) -> RSAJwk:
         if isinstance(cryptography_key, rsa.RSAPrivateKey):
-            priv = cryptography_key.private_numbers()  # type: ignore[attr-defined]
+            priv = cryptography_key.private_numbers()
             pub = cryptography_key.public_key().public_numbers()
             return cls.private(
                 n=pub.n,

@@ -125,7 +125,9 @@ So you can create a `JwtSigner` object to simplify this for you:
 from jwskate import Jwk, JwtSigner
 
 private_jwk = Jwk.generate(alg="ES256")
-signer = JwtSigner(issuer="https://myissuer.com", key=private_jwk, default_lifetime=60)  # those values are pre-determined
+signer = JwtSigner(
+    issuer="https://myissuer.com", key=private_jwk, default_lifetime=60
+)  # those values are pre-determined
 jwt = signer.sign(  # so you only have to specify the variable claims when signing tokens
     subject="some_sub",
     audience="some_aud",
@@ -282,10 +284,7 @@ assert jwt.headers == {"alg": "HS256", "typ": "JWT"}
 
 assert jwt.claims == {"sub": "1234567890", "name": "John Doe", "iat": 1516239022}
 
-assert (
-    jwt.signature
-    == b"I\xf9J\xc7\x04IH\xc7\x8a(]\x90O\x87\xf0\xa4\xc7\x89\x7f~\x8f:N\xb2%_\xdau\x0b,\xc3\x97"
-)
+assert jwt.signature == b"I\xf9J\xc7\x04IH\xc7\x8a(]\x90O\x87\xf0\xa4\xc7\x89\x7f~\x8f:N\xb2%_\xdau\x0b,\xc3\x97"
 ```
 
 `Jwt` instances always represent a syntactically valid JWT. If you try to initialize one with a malformed value, you
@@ -392,7 +391,6 @@ data = b"Something to sign"
 signature = sig_key.sign(data)
 if not sig_key.verify(data, signature[:-7] + b"altered"):
     print("Invalid signature!")
-
 ```
 
 Here is an example of data encryption using a Key-Management alg and a Content-Encryption Key.
@@ -400,6 +398,7 @@ This example uses a Symmetric Key, but the interface is the same with private/pu
 
 ```python
 from jwskate import Jwk, EncryptionAlgs, KeyManagementAlgs
+
 # generate a suitabe key
 key_mgmt_key = Jwk.generate(alg=KeyManagementAlgs.A256KW, kid="example_key_management_key")
 # First, choose your symmetric encryption alg
@@ -415,7 +414,7 @@ ciphertext, iv, tag = cek.encrypt(secret_message, enc=enc)
 
 recipient_cek = key_mgmt_key.recipient_key(wrapped_cek, enc=enc, **headers)
 assert recipient_cek == cek  # the CEK is the same as the one we used to encrypt the data
-cleartext = recipient_cek.decrypt(ciphertext, iv=iv, tag=tag, enc=enc) # if there is AAD, you must also include it here
+cleartext = recipient_cek.decrypt(ciphertext, iv=iv, tag=tag, enc=enc)  # if there is AAD, you must also include it here
 assert cleartext == secret_message
 ```
 
@@ -429,13 +428,13 @@ jwe = JweCompact.encrypt(b"This is a secret message", key=key, enc=EncryptionAlg
 print(jwe)
 
 # the resulting JWE contains everything the recipient needs to be able to decrypt your message, excepted the key of course!
-assert jwe.alg == "A256GCMKW" # key-management alg is part of the headers
-assert jwe.enc == "A256CBC-HS512" # as well as content-encryption alg
-assert isinstance(jwe.ciphertext, bytes) # the encrypted data
-assert isinstance(jwe.wrapped_cek, bytes) # the CEK, if is it encrypted (empty if it is otherwise derived)
-assert isinstance(jwe.initialization_vector, bytes) # the IV used for encryption
-assert isinstance(jwe.authentication_tag, bytes) # the authentication tag
-assert isinstance(jwe.additional_authenticated_data) # theJWE header part is used as AAD
+assert jwe.alg == "A256GCMKW"  # key-management alg is part of the headers
+assert jwe.enc == "A256CBC-HS512"  # as well as content-encryption alg
+assert isinstance(jwe.ciphertext, bytes)  # the encrypted data
+assert isinstance(jwe.wrapped_cek, bytes)  # the CEK, if is it encrypted (empty if it is otherwise derived)
+assert isinstance(jwe.initialization_vector, bytes)  # the IV used for encryption
+assert isinstance(jwe.authentication_tag, bytes)  # the authentication tag
+assert isinstance(jwe.additional_authenticated_data)  # theJWE header part is used as AAD
 
 # on recipient side, decryption is as easy as:
 assert jwe.decrypt(key) == b"This is a secret message"
@@ -452,6 +451,7 @@ encrypting JWE tokens with raw `cryptography` keys:
 
 ```python
 from jwskate import JweCompact
+
 secret_message = b"my_very_secret_message"
 
 # symmetric encryption with A128GCMKW and a 128 bit `bytes` key
@@ -461,6 +461,7 @@ assert jwe.decrypt(key=aes_key) == secret_message
 
 # or, for asymmetric encryption with ECDH-ES+A256KW and a raw `cryptography` key (e.g. X25519):
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
+
 eckey = X25519PrivateKey.generate()
 
 jwe = JweCompact.encrypt(secret_message, key=eckey.public_key(), alg="ECDH-ES+A256KW", enc="A256GCM")
@@ -495,19 +496,21 @@ from jwskate import A256KW, A256GCM  # pick any key-management and content-encry
 # on sender side, you have a message to encrypt and a pre-shared key with the recipient
 secret_message = b"This is a secret message"
 
-shared_key = A256KW.generate_key() # let's generate a suitable pre-shared key for this example, using this helper
-a256kw = A256KW(shared_key) # you can initialize a JWA wrapper with a key of your choice this way
+shared_key = A256KW.generate_key()  # let's generate a suitable pre-shared key for this example, using this helper
+a256kw = A256KW(shared_key)  # you can initialize a JWA wrapper with a key of your choice this way
 
-a256gcm = A256GCM.with_random_key() # or you can initialize them with a randomly generated key, as a one-liner
-iv = A256GCM.generate_iv() # helper method for generating Initialisation Vectors of the appropriate size
-ciphertext, tag = a256gcm.encrypt(secret_message, iv=iv) # use the Content-Encryption JWA wrapper to encrypt your message
+a256gcm = A256GCM.with_random_key()  # or you can initialize them with a randomly generated key, as a one-liner
+iv = A256GCM.generate_iv()  # helper method for generating Initialisation Vectors of the appropriate size
+ciphertext, tag = a256gcm.encrypt(
+    secret_message, iv=iv
+)  # use the Content-Encryption JWA wrapper to encrypt your message
 
-wrapped_cek = a256kw.wrap_key(a256gcm.key) # and/or use the Key-Management JWA wrapper to wrap the CEK
+wrapped_cek = a256kw.wrap_key(a256gcm.key)  # and/or use the Key-Management JWA wrapper to wrap the CEK
 
 # on recipient side, you receive ciphertext, iv, tag and wrapped_cek,
 # and you are supposed to know the shared_key and algorithms to use
-cek = A256KW(shared_key).unwrap_key(wrapped_cek) # so you can unwrap the CEK
-cleartext = A256GCM(cek).decrypt(ciphertext, iv=iv, auth_tag=tag) # and decrypt the ciphertext and validating the tag
+cek = A256KW(shared_key).unwrap_key(wrapped_cek)  # so you can unwrap the CEK
+cleartext = A256GCM(cek).decrypt(ciphertext, iv=iv, auth_tag=tag)  # and decrypt the ciphertext and validating the tag
 
 assert cleartext == secret_message
 ```

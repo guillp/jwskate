@@ -26,6 +26,10 @@ class SignatureAlgs:
     HS384 = "HS384"
     HS512 = "HS512"
 
+    ML_DSA_44 = "ML-DSA-44"
+    ML_DSA_65 = "ML-DSA-65"
+    ML_DSA_87 = "ML-DSA-87"
+
     ALL_SYMMETRIC = {HS256, HS384, HS512}
     ALL_ASYMMETRIC = {
         RS256,
@@ -39,6 +43,9 @@ class SignatureAlgs:
         PS384,
         PS512,
         EdDSA,
+        ML_DSA_44,
+        ML_DSA_65,
+        ML_DSA_87,
     }
     ALL = ALL_ASYMMETRIC | ALL_SYMMETRIC
 
@@ -122,3 +129,4 @@ class KeyTypes:
     RSA = "RSA"
     EC = "EC"
     OKP = "OKP"
+    AKP = "AKP"

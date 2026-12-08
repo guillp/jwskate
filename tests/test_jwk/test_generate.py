@@ -42,7 +42,7 @@ def test_generate_for_alg(alg: str) -> None:
         if keysize:
             assert jwk.key_size == keysize
     elif alg in SignatureAlgs.ALL_ASYMMETRIC:
-        assert jwk.kty in ("EC", "RSA", "OKP")
+        assert jwk.kty in ("EC", "RSA", "OKP", "AKP")
         assert jwk.use == "sig"
         assert jwk.key_ops == ("sign",)
         assert not jwk.is_symmetric
@@ -63,7 +63,10 @@ def test_generate_for_alg(alg: str) -> None:
         assert not jwk.is_symmetric
 
     jwk_mini = jwk.minimize()
-    assert "alg" not in jwk_mini
+    if jwk.kty == "AKP":  # 'alg' is a required parameter for AKP keys (RFC 9964)
+        assert jwk_mini["alg"] == alg
+    else:
+        assert "alg" not in jwk_mini
     assert "use" not in jwk_mini
     assert "key_ops" not in jwk_mini
     if isinstance(jwk_mini, RSAJwk):
@@ -72,8 +75,12 @@ def test_generate_for_alg(alg: str) -> None:
     assert jwk_mini.with_usage_parameters(alg) == jwk
 
     # cannot guess usage parameters if there is no 'alg' parameter in the Jwk
-    with pytest.raises(ExpectedAlgRequired):
-        jwk_mini.with_usage_parameters()
+    # (except for AKP keys, where 'alg' is a required parameter and cannot be removed)
+    if jwk.kty == "AKP":
+        assert jwk_mini.with_usage_parameters() == jwk
+    else:
+        with pytest.raises(ExpectedAlgRequired):
+            jwk_mini.with_usage_parameters()
 
     # check to_pem() and from_pem(), to_der() and from_der()
     if not jwk.is_symmetric:

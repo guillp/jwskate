@@ -1,5 +1,10 @@
 # History
 
+## Unreleased
+
+- Add support for ML-DSA post-quantum signatures (ML-DSA-44, ML-DSA-65, ML-DSA-87) and the AKP key type, per RFC 9964
+- Require `cryptography>=48` (first version with ML-DSA support)
+
 ## 0.13.0 (2026-12-06)
 
 - Define and use dedicated exception classes for most raises (#44)

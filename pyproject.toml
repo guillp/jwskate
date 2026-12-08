@@ -20,7 +20,7 @@ classifiers = [
     'Programming Language :: Python :: 3.14',
     'Programming Language :: Python :: 3.15',
 ]
-dependencies = ["cryptography>=3.4", "typing-extensions>=4.3", "binapy>=0.8"]
+dependencies = ["cryptography>=48", "typing-extensions>=4.3", "binapy>=0.8"]
 
 [project.urls]
 homepage = "https://github.com/guillp/jwskate"

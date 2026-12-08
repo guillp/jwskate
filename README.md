@@ -12,8 +12,9 @@
 
 A Pythonic implementation of the JOSE set of IETF specifications: [Json Web Signature][rfc7515], [Keys][rfc7517],
 [Algorithms][rfc7518], [Tokens][rfc7519] and [Encryption][rfc7516] (RFC7515 to 7519), hence the name **JWSKATE**, and
-their extensions [ECDH Signatures][rfc8037] (RFC8037), [JWK Thumbprints][rfc7638] (RFC7638), and
-[JWK Thumbprint URI][rfc9278] (RFC9278), with respects to [JWT Best Current Practices][rfc8725] (RFC8725).
+their extensions [ECDH Signatures][rfc8037] (RFC8037), [JWK Thumbprints][rfc7638] (RFC7638),
+[JWK Thumbprint URI][rfc9278] (RFC9278), and [ML-DSA for JOSE and COSE][rfc9964] (RFC9964),
+with respects to [JWT Best Current Practices][rfc8725] (RFC8725).
 
 - Free software: MIT
 - Repository: https://github.com/guillp/jwskate/
@@ -193,6 +194,9 @@ The generated JWT will include the standardized claims (`iss`, `aud`, `sub`, `ia
 | `ES512`         | ECDSA using P-521 and SHA-512                    | `EC`     | [RFC7518, Section 3.4]             |                                |
 | `ES256K`        | ECDSA using secp256k1 curve and SHA-256          | `EC`     | [RFC8812, Section 3.2]             |                                |
 | `EdDSA`         | EdDSA signature algorithms                       | `OKP`    | [RFC8037, Section 3.1]             | Ed2219 and Ed448 are supported |
+| `ML-DSA-44`     | ML-DSA-44 (FIPS 204, security level 2)           | `AKP`    | [RFC9964, Section 5]               | Post-quantum                   |
+| `ML-DSA-65`     | ML-DSA-65 (FIPS 204, security level 3)           | `AKP`    | [RFC9964, Section 5]               | Post-quantum                   |
+| `ML-DSA-87`     | ML-DSA-87 (FIPS 204, security level 5)           | `AKP`    | [RFC9964, Section 5]               | Post-quantum                   |
 | `HS1`           | HMAC using SHA-1                                 | `oct`    | https://www.w3.org/TR/WebCryptoAPI | Validation Only                |
 | `RS1`           | RSASSA-PKCS1-v1_5 with SHA-1                     | `RSA`    | https://www.w3.org/TR/WebCryptoAPI | Validation Only                |
 | `none`          | No digital signature or MAC performed            |          | [RFC7518, Section 3.6]             | Not usable by mistake          |
@@ -569,6 +573,8 @@ All cryptographic operations are handled by [cryptography](https://cryptography.
 [rfc8037]: https://www.rfc-editor.org/rfc/rfc8037.html
 [rfc8037, section 3.1]: https://www.rfc-editor.org/rfc/rfc8037.html#section-3.1
 [rfc8037, section 3.2]: https://www.rfc-editor.org/rfc/rfc8037.html#section-3.2
+[rfc9964]: https://www.rfc-editor.org/rfc/rfc9964.html
+[rfc9964, section 5]: https://www.rfc-editor.org/rfc/rfc9964.html#section-5
 [rfc8725]: https://www.rfc-editor.org/rfc/rfc8725
 [rfc8812, section 3.1]: https://www.rfc-editor.org/rfc/rfc8812.html#section-3.1
 [rfc8812, section 3.2]: https://www.rfc-editor.org/rfc/rfc8812.html#name-ecdsa-signature-with-secp25

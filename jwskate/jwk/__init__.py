@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from .akp import AKPJwk
 from .alg import (
     ExpectedAlgRequired,
     MismatchingAlg,
@@ -26,6 +27,7 @@ from .okp import OKPJwk, UnsupportedOKPCurve
 from .rsa import RSAJwk
 
 __all__ = [
+    "AKPJwk",
     "ECJwk",
     "ExpectedAlgRequired",
     "InvalidJwk",

@@ -167,18 +167,9 @@ jwk = Jwk(
         "d": "EnGZlkoa4VUsnl72LcRRychNJ2FFknm_ph855tNuPZ8",
     }
 )
-assert (
-    jwk.x_coordinate
-    == 41091394722340406951651919287101979028566994134304719828008599584440827098914
-)
-assert (
-    jwk.y_coordinate
-    == 5099336126642036233987555101153084413345413137896124327269101893088581300336
-)
-assert (
-    jwk.ecc_private_key
-    == 8342345011805978907621665437908035545366143771247820774310445528411160853919
-)
+assert jwk.x_coordinate == 41091394722340406951651919287101979028566994134304719828008599584440827098914
+assert jwk.y_coordinate == 5099336126642036233987555101153084413345413137896124327269101893088581300336
+assert jwk.ecc_private_key == 8342345011805978907621665437908035545366143771247820774310445528411160853919
 ```
 
 The available special attributes vary depending on the key type.
@@ -338,10 +329,7 @@ jwk = Jwk(
     }
 )
 cryptography_key = jwk.cryptography_key
-assert (
-    str(cryptography_key.__class__)
-    == "<class 'cryptography.hazmat.backends.openssl.ec._EllipticCurvePrivateKey'>"
-)
+assert str(cryptography_key.__class__) == "<class 'cryptography.hazmat.backends.openssl.ec._EllipticCurvePrivateKey'>"
 ```
 
 ## Signing and verifying data
@@ -497,9 +485,7 @@ iv = b'K"H\xf3@\tt\\\xc78\xc2D'
 tag = b"\xc4\xee\xcf`\xfa\\\x8e\x9dn\xc4>D\xd8\x1d\x8c\x1a"
 
 # obtain the same CEK as the sender, based on our private key, and public data provided by sender
-cek = recipient_private_jwk.recipient_key(
-    encrypted_cek, enc="A256GCM", alg="ECDH-ES", **extra_headers
-)
+cek = recipient_private_jwk.recipient_key(encrypted_cek, enc="A256GCM", alg="ECDH-ES", **extra_headers)
 # and decrypt the message with that CEK (and the IV, Auth Tag and encryption alg identifier provided by sender)
 plaintext_message = cek.decrypt(encrypted_message, iv=iv, tag=tag, enc=enc_alg)
 

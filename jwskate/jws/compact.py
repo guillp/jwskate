@@ -212,7 +212,7 @@ class JwsCompact(BaseCompactToken):
             the resulting token
 
         """
-        from .json import JwsJsonFlat
+        from .json import JwsJsonFlat  # noqa: PLC0415
 
         protected, payload, signature = self.value.split(b".")
 

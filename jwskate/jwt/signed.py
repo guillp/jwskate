@@ -365,7 +365,7 @@ class SignedJwt(Jwt):
         alg: str | None = None,
         algs: Iterable[str] | None = None,
         issuer: str | None = None,
-        audience: None | str = None,
+        audience: str | None = None,
         check_exp: bool = True,
         **kwargs: Any,
     ) -> None:
@@ -451,7 +451,7 @@ class SignedJwt(Jwt):
         self,
         *,
         alg: str = "none",
-        typ: str | None | EllipsisType = ...,
+        typ: str | EllipsisType | None = ...,
         extra_headers: Mapping[str, Any] | None = None,
     ) -> SignedJwt:
         """Return a new Jwt with the same payload but without signature.

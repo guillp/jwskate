@@ -113,7 +113,7 @@ Kpriv = TypeVar("Kpriv")
 Kpub = TypeVar("Kpub")
 
 
-class BaseAsymmetricAlg(Generic[Kpriv, Kpub], BaseAlg):
+class BaseAsymmetricAlg(BaseAlg, Generic[Kpriv, Kpub]):
     """Base class for asymmetric algorithms. Those can be initialised with a private or public key.
 
     The available cryptographic operations will depend on the alg and
@@ -161,7 +161,7 @@ class BaseAsymmetricAlg(Generic[Kpriv, Kpub], BaseAlg):
         """
         if not isinstance(self.key, self.private_key_class):
             raise PrivateKeyRequired
-        yield self.key  # type: ignore[misc]
+        yield self.key
 
     @contextmanager
     def public_key_required(self) -> Iterator[Kpub]:
@@ -176,7 +176,7 @@ class BaseAsymmetricAlg(Generic[Kpriv, Kpub], BaseAlg):
         """
         if not isinstance(self.key, self.public_key_class):
             raise PublicKeyRequired
-        yield self.key  # type: ignore[misc]
+        yield self.key
 
     def public_key(self) -> Kpub:
         """Return the public key matching the private key."""

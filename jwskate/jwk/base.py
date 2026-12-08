@@ -121,6 +121,8 @@ class Jwk(BaseJsonDict):
 
     """
 
+    __hash__ = None  # type: ignore[assignment]  # JWKs are mutable mappings, hence unhashable
+
     @classmethod
     def generate_for_alg(cls, alg: str, **kwargs: Any) -> Jwk:
         """Generate a key for usage with a specific `alg` and return the resulting `Jwk`.
@@ -783,7 +785,7 @@ class Jwk(BaseJsonDict):
             UnsupportedAlg: if the requested alg identifier is not supported
 
         """
-        from jwskate import SymmetricJwk
+        from jwskate import SymmetricJwk  # noqa: PLC0415
 
         if not self.is_symmetric and self.is_private:
             warnings.warn(
@@ -876,7 +878,7 @@ class Jwk(BaseJsonDict):
             UnsupportedAlg: If the requested alg identifier is not supported.
 
         """
-        from jwskate import SymmetricJwk
+        from jwskate import SymmetricJwk  # noqa: PLC0415
 
         if not self.is_symmetric and not self.is_private:
             msg = (
@@ -1015,7 +1017,7 @@ class Jwk(BaseJsonDict):
             a JwsSet with this single key
 
         """
-        from .jwks import JwkSet
+        from .jwks import JwkSet  # noqa: PLC0415
 
         return JwkSet(keys=(self,))
 
@@ -1079,6 +1081,7 @@ class Jwk(BaseJsonDict):
         pem = pem.encode() if isinstance(pem, str) else pem
         password = password.encode("UTF-8") if isinstance(password, str) else password
 
+        cryptography_key: Any
         try:
             cryptography_key = serialization.load_pem_private_key(pem, password)
         except ValueError as private_exc:
@@ -1139,6 +1142,7 @@ class Jwk(BaseJsonDict):
         """Load a `Jwk` from a DER encoded key."""
         password = password.encode("UTF-8") if isinstance(password, str) else password
 
+        cryptography_key: Any
         try:
             cryptography_key = serialization.load_der_private_key(der, password)
         except ValueError as private_exc:

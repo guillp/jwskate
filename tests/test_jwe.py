@@ -747,7 +747,7 @@ def test_invalid_enc_header() -> None:
 def test_invalid_password_encryption() -> None:
     with pytest.raises(
         UnsupportedAlg,
-        match="Alg 'foo' is not supported.",
+        match=r"Alg 'foo' is not supported.",
     ):
         JweCompact.encrypt_with_password(b"payload", "password", alg="foo", enc="A128GCM")
 
@@ -897,11 +897,11 @@ def test_ecdh_epk_must_match_recipient_key() -> None:
         )
 
     # an EPK on a different curve must be rejected
-    with pytest.raises(ValueError, match="Invalid 'epk' header.*but this key is on curve"):
+    with pytest.raises(ValueError, match=r"Invalid 'epk' header.*but this key is on curve"):
         tampered_jwe(ECJwk.generate(crv="P-384").public_jwk()).decrypt(private_jwk)
 
     # an EPK of a different key type must be rejected
-    with pytest.raises(ValueError, match="Invalid 'epk' header.*expected an EC public key"):
+    with pytest.raises(ValueError, match=r"Invalid 'epk' header.*expected an EC public key"):
         tampered_jwe(OKPJwk.generate(crv="X25519").public_jwk()).decrypt(private_jwk)
 
     # an EC key is also protected when used with ECDH-ES + AES Key Wrap
@@ -913,5 +913,5 @@ def test_ecdh_epk_must_match_recipient_key() -> None:
     # X25519 keys reject EPKs of other types
     okp_jwk = OKPJwk.generate(crv="X25519")
     jwe = JweCompact.encrypt(b"payload", okp_jwk.public_jwk(), alg="ECDH-ES", enc="A256GCM")
-    with pytest.raises(ValueError, match="Invalid 'epk' header.*expected an X25519 public key"):
+    with pytest.raises(ValueError, match=r"Invalid 'epk' header.*expected an X25519 public key"):
         tampered_jwe(OKPJwk.generate(crv="X448").public_jwk()).decrypt(okp_jwk)

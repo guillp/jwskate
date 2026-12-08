@@ -86,9 +86,11 @@ line-length = 120
 [tool.ruff.lint]
 extend-select = ["ALL"]
 ignore = [
+    "A003",    # Class attribute shadows a Python builtin (e.g. IANA-registered alg name `dir`)
     "A005",    # Module name shadows a Python standard-library module
     "ANN401",  # `Any` type in function args
     "COM812",  # Missing trailing comma in a tuple
+    "CPY001",  # Missing copyright notice (project files carry no copyright header; see AUTHORS.md)
     "RUF012",  # Mutable class attributes should be annotated with `typing.ClassVar`
     "N818",    # Exception names should be named with an Error suffix
     "PLR0912", # Too many branches
@@ -108,8 +110,10 @@ ignore = [
     "F821",
     "N806",
     "PGH005",
+    "PLC0415", # lazy imports of optional test dependencies (e.g. jwcrypto)
     "PLR0913",
     "PLR0915",
+    "PLR0917",
     "PLR2004",
     "S101",
     "S106",

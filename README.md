@@ -13,7 +13,8 @@
 A Pythonic implementation of the JOSE set of IETF specifications: [Json Web Signature][rfc7515], [Keys][rfc7517],
 [Algorithms][rfc7518], [Tokens][rfc7519] and [Encryption][rfc7516] (RFC7515 to 7519), hence the name **JWSKATE**, and
 their extensions [ECDH Signatures][rfc8037] (RFC8037), [JWK Thumbprints][rfc7638] (RFC7638), and
-[JWK Thumbprint URI][rfc9278] (RFC9278), with respects to [JWT Best Current Practices][rfc8725] (RFC8725).
+[JWK Thumbprint URI][rfc9278] (RFC9278), [Fully-Specified Algorithms][rfc9864] (RFC9864),
+with respects to [JWT Best Current Practices][rfc8725] (RFC8725).
 
 - Free software: MIT
 - Repository: https://github.com/guillp/jwskate/
@@ -192,7 +193,9 @@ The generated JWT will include the standardized claims (`iss`, `aud`, `sub`, `ia
 | `ES384`         | ECDSA using P-384 and SHA-384                    | `EC`     | [RFC7518, Section 3.4]             |                                |
 | `ES512`         | ECDSA using P-521 and SHA-512                    | `EC`     | [RFC7518, Section 3.4]             |                                |
 | `ES256K`        | ECDSA using secp256k1 curve and SHA-256          | `EC`     | [RFC8812, Section 3.2]             |                                |
-| `EdDSA`         | EdDSA signature algorithms                       | `OKP`    | [RFC8037, Section 3.1]             | Ed2219 and Ed448 are supported |
+| `EdDSA`         | EdDSA signature algorithms                       | `OKP`    | [RFC8037, Section 3.1]             | Deprecated by [RFC9864]        |
+| `Ed25519`       | EdDSA using the Ed25519 parameter set            | `OKP`    | [RFC9864, Section 2.2]             | Fully-specified alg            |
+| `Ed448`         | EdDSA using the Ed448 parameter set              | `OKP`    | [RFC9864, Section 2.2]             | Fully-specified alg            |
 | `HS1`           | HMAC using SHA-1                                 | `oct`    | https://www.w3.org/TR/WebCryptoAPI | Validation Only                |
 | `RS1`           | RSASSA-PKCS1-v1_5 with SHA-1                     | `RSA`    | https://www.w3.org/TR/WebCryptoAPI | Validation Only                |
 | `none`          | No digital signature or MAC performed            |          | [RFC7518, Section 3.6]             | Not usable by mistake          |
@@ -573,3 +576,5 @@ All cryptographic operations are handled by [cryptography](https://cryptography.
 [rfc8812, section 3.1]: https://www.rfc-editor.org/rfc/rfc8812.html#section-3.1
 [rfc8812, section 3.2]: https://www.rfc-editor.org/rfc/rfc8812.html#name-ecdsa-signature-with-secp25
 [rfc9278]: https://www.rfc-editor.org/rfc/rfc9278.html
+[rfc9864]: https://www.rfc-editor.org/rfc/rfc9864.html
+[rfc9864, section 2.2]: https://www.rfc-editor.org/rfc/rfc9864.html#section-2.2

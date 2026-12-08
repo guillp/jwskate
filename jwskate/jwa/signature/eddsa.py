@@ -20,7 +20,12 @@ class EdDsa(
     ],
     BaseSignatureAlg,
 ):
-    """EdDSA signature algorithms."""
+    """EdDSA signature algorithms.
+
+    Deprecated by RFC 9864 in favor of the fully-specified Ed25519 and Ed448 algorithms;
+    kept for verifying existing tokens.
+
+    """
 
     private_key_class = (ed25519.Ed25519PrivateKey, ed448.Ed448PrivateKey)
     public_key_class = (ed25519.Ed25519PublicKey, ed448.Ed448PublicKey)
@@ -57,33 +62,33 @@ class EdDsa(
                 return True
 
 
-class Ed25519Dsa(
-    BaseAsymmetricAlg[
-        ed25519.Ed25519PrivateKey,
-        ed25519.Ed25519PublicKey,
-    ],
-    BaseSignatureAlg,
-):
-    """EdDSA signature algorithm with Ed25519 curve."""
+class Ed25519Dsa(EdDsa):
+    """EdDSA signature algorithm with Ed25519 curve (fully-specified alg 'Ed25519', RFC 9864)."""
 
+    name = "Ed25519"
     description = __doc__
     hashing_alg = hashes.SHA256()
 
-    private_key_class = ed25519.Ed25519PrivateKey
-    public_key_class = ed25519.Ed25519PublicKey
+    private_key_class = ed25519.Ed25519PrivateKey  # type: ignore[assignment]
+    public_key_class = ed25519.Ed25519PublicKey  # type: ignore[assignment]
+
+    @classmethod
+    @override
+    def with_random_key(cls) -> Self:
+        return cls(ed25519.Ed25519PrivateKey.generate())
 
 
-class Ed448Dsa(
-    BaseAsymmetricAlg[
-        ed448.Ed448PrivateKey,
-        ed448.Ed448PublicKey,
-    ],
-    BaseSignatureAlg,
-):
-    """EdDSA signature algorithm with Ed25519 curve."""
+class Ed448Dsa(EdDsa):
+    """EdDSA signature algorithm with Ed448 curve (fully-specified alg 'Ed448', RFC 9864)."""
 
+    name = "Ed448"
     description = __doc__
     hashing_alg = hashes.SHAKE256(114)
 
-    private_key_class = ed448.Ed448PrivateKey
-    public_key_class = ed448.Ed448PublicKey
+    private_key_class = ed448.Ed448PrivateKey  # type: ignore[assignment]
+    public_key_class = ed448.Ed448PublicKey  # type: ignore[assignment]
+
+    @classmethod
+    @override
+    def with_random_key(cls) -> Self:
+        return cls(ed448.Ed448PrivateKey.generate())

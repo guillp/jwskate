@@ -1,5 +1,9 @@
 # History
 
+## Unreleased
+
+- Add fully-specified `Ed25519` and `Ed448` JWS alg identifiers per RFC 9864 (`EdDSA` remains supported but is deprecated)
+
 ## 0.13.0 (2026-12-06)
 
 - Define and use dedicated exception classes for most raises (#44)

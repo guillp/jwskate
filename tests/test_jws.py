@@ -444,6 +444,8 @@ def test_verify_signature_by_jwcrypto(
         signature_alg: the signature alg
 
     """
+    if signature_alg in ("HS384", "HS512"):
+        pytest.skip("jwcrypto >= 1.6.3 enforces RFC 7518 section 3.2 key lengths; the shared symmetric key is 256-bit")
     import jwcrypto.jwk  # type: ignore[import-untyped]
     import jwcrypto.jws  # type: ignore[import-untyped]
 
@@ -466,6 +468,8 @@ def jwcrypto_signed_jws(signature_payload: bytes, signature_jwk: Jwk, signature_
         a JWS token
 
     """
+    if signature_alg in ("HS384", "HS512"):
+        pytest.skip("jwcrypto >= 1.6.3 enforces RFC 7518 section 3.2 key lengths; the shared symmetric key is 256-bit")
     import jwcrypto.jwk
     import jwcrypto.jws
 

@@ -254,7 +254,7 @@ class ECJwk(Jwk):
     def coordinate_size(self) -> int:
         """The coordinate size to use with the key curve.
 
-        This is 32, 48, or 66 bits.
+        This is 32, 48, or 66 bytes.
 
         """
         return self.curve.coordinate_size

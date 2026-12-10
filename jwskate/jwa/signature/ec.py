@@ -1,4 +1,4 @@
-"""This module implement Elliptic Curve signature algorithms."""
+"""This module implements Elliptic Curve signature algorithms."""
 
 from __future__ import annotations
 

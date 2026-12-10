@@ -1,4 +1,4 @@
-"""This module implement JWS signatures."""
+"""This module implements JWS signatures."""
 
 from __future__ import annotations
 
@@ -147,10 +147,8 @@ class JwsSignature(BaseJsonDict):
 
     @classmethod
     def assemble_signed_part(cls, headers: Mapping[str, Any], payload: bytes | str) -> bytes:
-        """Assemble the protected header and payload to sign, as specified in.
-
-        [RFC7515
-        $5.1](https://datatracker.ietf.org/doc/html/rfc7515#section-5.1).
+        """Assemble the protected header and payload to sign, as specified in
+        [RFC7515 §5.1](https://datatracker.ietf.org/doc/html/rfc7515#section-5.1).
 
         Args:
           headers: the protected headers
@@ -180,11 +178,11 @@ class JwsSignature(BaseJsonDict):
         Args:
           payload: the raw payload
           key: the validation key to use
-          alg: the signature alg t if only 1 is allowed
+          alg: the signature alg if only 1 is allowed
           algs: the allowed signature algs, if there are several
 
         Returns:
-            `True` if the signature is verifier, `False` otherwise
+            `True` if the signature is verified, `False` otherwise
 
         """
         key = to_jwk(key)

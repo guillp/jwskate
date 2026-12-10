@@ -56,7 +56,7 @@ class Jwt(BaseCompactToken):
 
         Args:
             value: the token value
-            max_size: maximum allowed size for the JWE token, in bytes.
+            max_size: maximum allowed size for the JWT token, in bytes.
                 Pass a negative or 0 value to disable this check.
 
         """

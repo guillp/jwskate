@@ -1,7 +1,6 @@
 """This module implements CFRG Elliptic Curve Diffie-Hellman algorithms as specified in [RFC8037].
 
-[RFC8037]
-: https: //www.rfc-editor.org/rfc/rfc8037.html
+[RFC8037]: https://www.rfc-editor.org/rfc/rfc8037.html
 
 """
 

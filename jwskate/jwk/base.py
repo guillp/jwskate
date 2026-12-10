@@ -376,40 +376,40 @@ class Jwk(BaseJsonDict):
         return self.get("use")
 
     @property
-    def key_ops(self) -> tuple[str, ...]:
-        """Return the key operations.
+    def key_ops(self) -> list[str]:
+        """Return the key operations, as a `list` of `str`.
 
         If no `alg` parameter is present, this returns the `key_ops` parameter from this JWK. If an
         `alg` parameter is present, the key operations are deduced from this alg. To check for the
         presence of the `key_ops` parameter, use `jwk.get('key_ops')`.
 
         """
-        key_ops: tuple[str, ...]
+        key_ops: list[str]
         if self.use == "sig":
             if self.is_symmetric:
-                key_ops = ("sign", "verify")
+                key_ops = ["sign", "verify"]
             elif self.is_private:
-                key_ops = ("sign",)
+                key_ops = ["sign"]
             else:
-                key_ops = ("verify",)
+                key_ops = ["verify"]
         elif self.use == "enc":
             if self.is_symmetric:
                 if self.alg:
                     alg_class = self.get_jwa_wrapper(self.alg)
                     if issubclass(alg_class, BaseKeyManagementAlg):
-                        key_ops = ("wrapKey", "unwrapKey")
+                        key_ops = ["wrapKey", "unwrapKey"]
                     elif issubclass(alg_class, BaseAESEncryptionAlg):
-                        key_ops = ("encrypt", "decrypt")
+                        key_ops = ["encrypt", "decrypt"]
                 else:
-                    key_ops = ("wrapKey", "unwrapKey", "encrypt", "decrypt")
+                    key_ops = ["wrapKey", "unwrapKey", "encrypt", "decrypt"]
             elif self.is_private:
-                key_ops = ("unwrapKey",)
+                key_ops = ["unwrapKey"]
             else:
-                key_ops = ("wrapKey",)
+                key_ops = ["wrapKey"]
         else:
-            key_ops = self.get("key_ops", ())
+            key_ops = self.get("key_ops", [])
 
-        return tuple(key_ops)
+        return list(key_ops)
 
     def thumbprint(self, hashalg: str = "sha-256") -> str:
         """Return the key thumbprint as specified by RFC 7638.

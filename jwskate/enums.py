@@ -14,6 +14,7 @@ class SignatureAlgs:
     RS384 = "RS384"
     RS512 = "RS512"
     ES256 = "ES256"
+    ES256K = "ES256K"
     ES256k = "ES256k"
     ES384 = "ES384"
     ES512 = "ES512"
@@ -32,6 +33,7 @@ class SignatureAlgs:
         RS384,
         RS512,
         ES256,
+        ES256K,
         ES256k,
         ES384,
         ES512,

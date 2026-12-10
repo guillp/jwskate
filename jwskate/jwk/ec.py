@@ -62,7 +62,8 @@ class ECJwk(Jwk):
     CURVES: Mapping[str, EllipticCurve] = {curve.name: curve for curve in [P_256, P_384, P_521, secp256k1]}
 
     SIGNATURE_ALGORITHMS: Mapping[str, type[BaseECSignatureAlg]] = {
-        sigalg.name: sigalg for sigalg in [ES256, ES384, ES512, ES256K]
+        **{sigalg.name: sigalg for sigalg in [ES256, ES384, ES512, ES256K]},
+        "ES256k": ES256K,
     }
 
     KEY_MANAGEMENT_ALGORITHMS: Mapping[str, type[EcdhEs]] = {

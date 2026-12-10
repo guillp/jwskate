@@ -95,17 +95,17 @@ Before you submit a pull request, check that it meets these guidelines:
 
 ## Making a Release
 
-Releases are managed by the [release workflow](https://github.com/guillp/jwskate/actions/workflows/release.yml):
+Releases are fully automated with [python-semantic-release](https://github.com/python-semantic-release/python-semantic-release),
+configured in `pyproject.toml` under `[tool.semantic_release]`. Use
+[conventional commit](https://www.conventionalcommits.org/) messages (`feat:`, `fix:`, `chore:`, etc.) so the tool
+can determine the correct version bump.
 
-1. Bump the version in `pyproject.toml` and update `HISTORY.md`.
-2. Merge the changes into `main`.
-3. Tag the release commit and push the tag:
-
-```
-    $ git tag vX.Y.Z
-    $ git push origin vX.Y.Z
-```
-
-Pushing a `v*.*.*` tag runs the workflow, which verifies that the tag matches the package version, runs the test
-suite, creates the GitHub release (with the wheel and source tarball attached) and publishes the package on PyPI using
-trusted publishing.
+1. Merge your changes into `main` with conventional commit messages. The
+   [semantic release workflow](https://github.com/guillp/jwskate/actions/workflows/semantic-release.yml) runs
+   automatically on every push to `main`.
+2. When there are releasable commits, the workflow bumps the version in `pyproject.toml`, updates `HISTORY.md`, updates
+   `AUTHORS.md`, commits everything to `main`, and pushes a `vX.Y.Z` tag. (It can also be triggered manually from the
+   Actions tab via "Run workflow".)
+3. Pushing the tag triggers the [release & publish workflow](https://github.com/guillp/jwskate/actions/workflows/release.yml),
+   which verifies that the tag matches the package version, runs the test suite, creates the GitHub release (with the
+   wheel and source tarball attached) and publishes the package on PyPI using trusted publishing.

@@ -1,5 +1,6 @@
 # History
 
+<!-- version list -->
 ## 0.13.0 (2026-12-06)
 
 - Define and use dedicated exception classes for most raises (#44)

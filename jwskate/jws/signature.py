@@ -147,7 +147,8 @@ class JwsSignature(BaseJsonDict):
 
     @classmethod
     def assemble_signed_part(cls, headers: Mapping[str, Any], payload: bytes | str) -> bytes:
-        """Assemble the protected header and payload to sign, as specified in
+        """Assemble the protected header and payload to sign, as specified in RFC7515 §5.1.
+
         [RFC7515 §5.1](https://datatracker.ietf.org/doc/html/rfc7515#section-5.1).
 
         Args:

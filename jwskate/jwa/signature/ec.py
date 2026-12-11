@@ -1,4 +1,4 @@
-"""This module implement Elliptic Curve signature algorithms."""
+"""This module implements Elliptic Curve signature algorithms."""
 
 from __future__ import annotations
 
@@ -114,7 +114,7 @@ class ES512(BaseECSignatureAlg):
 class ES256K(BaseECSignatureAlg):
     """ECDSA using secp256k1 and SHA-256."""
 
-    name = "ES256k"
+    name = "ES256K"
     description = __doc__
     curve = secp256k1
     hashing_alg = hashes.SHA256()

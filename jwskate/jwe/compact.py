@@ -170,7 +170,7 @@ There must be 4 dots in total."""
           plaintext: the raw plaintext to encrypt
           key: the public or symmetric key to use for encryption
           enc: the encryption algorithm to use
-          alg: the Key Management algorithm to use, if there is no 'alg' header defined in the `Jwk`
+          alg: the Key Management algorithm to use (defaults to the `alg` parameter of the `Jwk`, if present)
           extra_headers: additional headers to include in the generated token
           cek: the CEK to force use, for algorithms relying on a random CEK.
               Leave `None` to have a safe value generated automatically.
@@ -212,7 +212,7 @@ There must be 4 dots in total."""
         Args:
           key: the decryption key
           alg: allowed key management algorithm, if there is only 1
-          algs: allowed key managements algorithms, if there are several
+          algs: allowed key management algorithms, if there are several
 
         Returns:
             the unwrapped CEK
@@ -253,7 +253,7 @@ There must be 4 dots in total."""
         Args:
           key: the decryption key
           alg: allowed key management algorithm, if there is only 1
-          algs: allowed keys management algorithms, if there are several
+          algs: allowed key management algorithms, if there are several
 
         Returns:
           the decrypted payload

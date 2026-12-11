@@ -227,6 +227,12 @@ class Jwk(BaseJsonDict):
         return super().__new__(cls)
 
     def __init__(self, params: Mapping[str, Any] | Any, *, include_kid_thumbprint: bool = False) -> None:
+        if include_kid_thumbprint:
+            warnings.warn(
+                "Use 'with_kid_thumbprint()' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
         if isinstance(params, dict):  # this is to avoid double init due to the __new__ above
             super().__init__({key: val for key, val in params.items() if val is not None})
             self._validate()

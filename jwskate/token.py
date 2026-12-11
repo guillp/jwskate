@@ -59,7 +59,7 @@ class BaseCompactToken:
 
     Args:
         value: the string or bytes representation of this JWS/JWE/JWT
-        max_size: if the JWT length is larger than this value, raise a `MaximumTokenSizeExceeded`.
+        max_size: if the token length is larger than this value, raise a `MaximumTokenSizeExceeded`.
             This is to avoid JSON deserialization vulnerabilities.
             Set to 0 or negative value to accept a token of any size.
 
@@ -83,7 +83,7 @@ class BaseCompactToken:
         self.headers: dict[str, Any]
 
     def __eq__(self, other: object) -> bool:
-        """Check that a Jwt is equal to another.
+        """Check that a token is equal to another.
 
         Works with other instances of `Jwt`, or with `str` or `bytes`.
 
@@ -103,7 +103,7 @@ class BaseCompactToken:
         return super().__eq__(other)
 
     def get_header(self, name: str) -> Any:
-        """Get a header from this Jwt.
+        """Get a header from this token.
 
         Args:
             name: the header name

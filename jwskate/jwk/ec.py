@@ -62,7 +62,8 @@ class ECJwk(Jwk):
     CURVES: Mapping[str, EllipticCurve] = {curve.name: curve for curve in [P_256, P_384, P_521, secp256k1]}
 
     SIGNATURE_ALGORITHMS: Mapping[str, type[BaseECSignatureAlg]] = {
-        sigalg.name: sigalg for sigalg in [ES256, ES384, ES512, ES256K]
+        **{sigalg.name: sigalg for sigalg in [ES256, ES384, ES512, ES256K]},
+        "ES256k": ES256K,
     }
 
     KEY_MANAGEMENT_ALGORITHMS: Mapping[str, type[EcdhEs]] = {
@@ -254,7 +255,7 @@ class ECJwk(Jwk):
     def coordinate_size(self) -> int:
         """The coordinate size to use with the key curve.
 
-        This is 32, 48, or 66 bits.
+        This is 32, 48, or 66 bytes.
 
         """
         return self.curve.coordinate_size

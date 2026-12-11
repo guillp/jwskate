@@ -12,8 +12,8 @@
 
 A Pythonic implementation of the JOSE set of IETF specifications: [Json Web Signature][rfc7515], [Keys][rfc7517],
 [Algorithms][rfc7518], [Tokens][rfc7519] and [Encryption][rfc7516] (RFC7515 to 7519), hence the name **JWSKATE**, and
-their extensions [ECDH Signatures][rfc8037] (RFC8037), [JWK Thumbprints][rfc7638] (RFC7638), and
-[JWK Thumbprint URI][rfc9278] (RFC9278), with respects to [JWT Best Current Practices][rfc8725] (RFC8725).
+their extensions [CFRG ECDH and Signatures in JOSE][rfc8037] (RFC8037), [JWK Thumbprints][rfc7638] (RFC7638), and
+[JWK Thumbprint URI][rfc9278] (RFC9278), with respect to [JWT Best Current Practices][rfc8725] (RFC8725).
 
 - Free software: MIT
 - Repository: https://github.com/guillp/jwskate/
@@ -97,7 +97,7 @@ print(jwt)  # they can be serialized to string with the `__str__` method
 assert jwt.claims == claims  # claims can be accessed as a `dict`
 assert jwt.headers == {"typ": "JWT", "alg": "ES256", "kid": "my_key"}  # headers too
 assert jwt.sub == "some_sub"  # individual claims can be accessed as attributes
-assert jwt["claim1"] == "value1"  # or as `dict` items (with "subscription")
+assert jwt["claim1"] == "value1"  # or as `dict` items (subscript notation)
 assert jwt.alg == "ES256"  # alg and kid headers are also accessible as attributes
 assert jwt.kid == private_jwk.kid
 # notice that alg and kid are automatically set with appropriate values taken from our private jwk
@@ -163,7 +163,7 @@ The generated JWT will include the standardized claims (`iss`, `aud`, `sub`, `ia
 - Json Web Encryption (JWE) encryption and decryption
 - Json Web Tokens (JWT) signing, verification and validation
 - 100% type annotated, verified with `mypy --strict`
-- nearly 100% code coverage
+- Nearly 100% code coverage
 - Relies on [cryptography](https://cryptography.io) for all cryptographic operations
 - Relies on [BinaPy](https://guillp.github.io/binapy/) for binary data manipulations
 
@@ -194,7 +194,7 @@ The generated JWT will include the standardized claims (`iss`, `aud`, `sub`, `ia
 | `ES384`         | ECDSA using P-384 and SHA-384                    | `EC`     | [RFC7518, Section 3.4]             |                                |
 | `ES512`         | ECDSA using P-521 and SHA-512                    | `EC`     | [RFC7518, Section 3.4]             |                                |
 | `ES256K`        | ECDSA using secp256k1 curve and SHA-256          | `EC`     | [RFC8812, Section 3.2]             |                                |
-| `EdDSA`         | EdDSA signature algorithms                       | `OKP`    | [RFC8037, Section 3.1]             | Ed2219 and Ed448 are supported |
+| `EdDSA`         | EdDSA signature algorithms                       | `OKP`    | [RFC8037, Section 3.1]             | Ed25519 and Ed448 are supported |
 | `HS1`           | HMAC using SHA-1                                 | `oct`    | https://www.w3.org/TR/WebCryptoAPI | Validation Only                |
 | `RS1`           | RSASSA-PKCS1-v1_5 with SHA-1                     | `RSA`    | https://www.w3.org/TR/WebCryptoAPI | Validation Only                |
 | `none`          | No digital signature or MAC performed            |          | [RFC7518, Section 3.6]             | Not usable by mistake          |
@@ -202,7 +202,7 @@ The generated JWT will include the standardized claims (`iss`, `aud`, `sub`, `ia
 ### Supported Encryption algorithms
 
 
-| Signature Alg   | Description                                                 | Reference                |
+| Encryption Alg  | Description                                                 | Reference                |
 |-----------------|-------------------------------------------------------------|--------------------------|
 | `A128CBC-HS256` | AES_128_CBC_HMAC_SHA_256 authenticated encryption algorithm | [RFC7518, Section 5.2.3] |
 | `A192CBC-HS384` | AES_192_CBC_HMAC_SHA_384 authenticated encryption algorithm | [RFC7518, Section 5.2.4] |
@@ -214,7 +214,7 @@ The generated JWT will include the standardized claims (`iss`, `aud`, `sub`, `ia
 ### Supported Key Management algorithms
 
 
-| Signature Alg      | Description                                    | Key Type      | Reference                          | Note        |
+| Key Management Alg | Description                                    | Key Type      | Reference                          | Note        |
 | ------------------ | ---------------------------------------------- |---------------| ---------------------------------- | ----------- |
 | `RSA1_5`             | RSAES-PKCS1-v1_5                               | `RSA`       | [RFC7518, Section 4.2]             | Unwrap Only |
 | `RSA-OAEP`           | RSAES OAEP using default parameters            | `RSA`       | [RFC7518, Section 4.3]             |             |
@@ -394,7 +394,7 @@ if not sig_key.verify(data, signature[:-7] + b"altered"):
 ```
 
 Here is an example of data encryption using a Key-Management alg and a Content-Encryption Key.
-This example uses a Symmetric Key, but the interface is the same with private/public keys (excepted that encryption must be done with the public key).
+This example uses a Symmetric Key, but the interface is the same with private/public keys (except that encryption must be done with the public key).
 
 ```python
 from jwskate import Jwk, EncryptionAlgs, KeyManagementAlgs
@@ -427,14 +427,14 @@ key = Jwk.generate(alg=KeyManagementAlgs.A256GCMKW)
 jwe = JweCompact.encrypt(b"This is a secret message", key=key, enc=EncryptionAlgs.A256CBC_HS512)
 print(jwe)
 
-# the resulting JWE contains everything the recipient needs to be able to decrypt your message, excepted the key of course!
+# the resulting JWE contains everything the recipient needs to be able to decrypt your message, except the key of course!
 assert jwe.alg == "A256GCMKW"  # key-management alg is part of the headers
 assert jwe.enc == "A256CBC-HS512"  # as well as content-encryption alg
 assert isinstance(jwe.ciphertext, bytes)  # the encrypted data
-assert isinstance(jwe.wrapped_cek, bytes)  # the CEK, if is it encrypted (empty if it is otherwise derived)
+assert isinstance(jwe.wrapped_cek, bytes)  # the CEK, if it is encrypted (empty if it is otherwise derived)
 assert isinstance(jwe.initialization_vector, bytes)  # the IV used for encryption
 assert isinstance(jwe.authentication_tag, bytes)  # the authentication tag
-assert isinstance(jwe.additional_authenticated_data)  # theJWE header part is used as AAD
+assert isinstance(jwe.additional_authenticated_data, bytes)  # the JWE header part is used as AAD
 
 # on recipient side, decryption is as easy as:
 assert jwe.decrypt(key) == b"This is a secret message"
@@ -473,7 +473,7 @@ assert jwe.decrypt(key=eckey) == secret_message
 JWK are specified as JSON objects, which are parsed as `dict` in Python. The `Jwk` class in `jwskate` is actually a
 `UserDict` subclass, which is very similar to a standard `dict`. So you can use it exactly like you would use a `dict`:
 you can access its members, dump it back as JSON, etc. The same is true for Signed or Encrypted Json Web tokens in JSON
-format. However, you cannot change the key cryptographic materials, since that would lead to unusable keys.
+format. However, you cannot change the key cryptographic material, since that would lead to unusable keys.
 
 Unfortunately, `UserDict` is not natively serializable with the default JSON dump. To workaround that, you may either
 use `Jwk.to_json()` / `JwkSet.to_json()` to get a JSON-serialized string, or `Jwk.to_dict()` / `JwkSet.to_dict()` to get
@@ -517,7 +517,7 @@ assert cleartext == secret_message
 
 ### Safe Signature Verification
 
-As advised in [JWT Best Practices][rfc8725] $3.1:
+As advised in [JWT Best Practices][rfc8725] §3.1:
 
 For every signature verification method in `jwskate`, the expected signature(s) algorithm(s) must be specified. That is
 to avoid a security flaw where your application accepts tokens with a weaker encryption scheme than what your security

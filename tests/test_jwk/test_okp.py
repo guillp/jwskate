@@ -327,3 +327,15 @@ def test_public_private() -> None:
         )
         == jwk
     )
+
+
+@pytest.mark.parametrize(("alg", "crv"), [("Ed25519", "Ed25519"), ("Ed448", "Ed448"), ("EdDSA", "Ed25519")])
+def test_jwk_okp_generate_with_fully_specified_alg(alg: str, crv: str) -> None:
+    """RFC 9864 fully-specified Ed25519/Ed448 algs generate OKP keys on the matching curve."""
+    jwk = Jwk.generate(alg=alg)
+    assert jwk.kty == "OKP"
+    assert jwk.crv == crv
+    assert jwk.alg == alg
+    signature = jwk.sign(b"data")
+    assert jwk.public_jwk().verify(b"data", signature)
+    assert not jwk.public_jwk().verify(b"other data", signature)

@@ -4,6 +4,7 @@
 
 - Add support for ML-DSA post-quantum signatures (ML-DSA-44, ML-DSA-65, ML-DSA-87) and the AKP key type, per RFC 9964
 - Require `cryptography>=48` (first version with ML-DSA support)
+- Add fully-specified `Ed25519` and `Ed448` JWS alg identifiers per RFC 9864 (`EdDSA` remains supported but is deprecated)
 
 ## 0.13.0 (2026-12-06)
 

@@ -31,4 +31,8 @@ jobs:
           install-only: true
 
       - name: Run all prek hooks
+        env:
+          # no-commit-to-branch only makes sense locally; in CI the checkout is on 'main'
+          # (push events) or a detached HEAD (pull_request events), so it would always fail
+          SKIP: no-commit-to-branch
         run: prek run --all-files

@@ -14,6 +14,7 @@ A Pythonic implementation of the JOSE set of IETF specifications: [Json Web Sign
 [Algorithms][rfc7518], [Tokens][rfc7519] and [Encryption][rfc7516] (RFC7515 to 7519), hence the name **JWSKATE**, and
 their extensions [CFRG ECDH and Signatures in JOSE][rfc8037] (RFC8037), [JWK Thumbprints][rfc7638] (RFC7638), and
 [JWK Thumbprint URI][rfc9278] (RFC9278), [Fully-Specified Algorithms][rfc9864] (RFC9864),
+and [ML-DSA for JOSE and COSE][rfc9964] (RFC9964),
 with respect to [JWT Best Current Practices][rfc8725] (RFC8725).
 
 - Free software: MIT
@@ -198,6 +199,9 @@ The generated JWT will include the standardized claims (`iss`, `aud`, `sub`, `ia
 | `EdDSA`         | EdDSA signature algorithms                       | `OKP`    | [RFC8037, Section 3.1]             | Deprecated by [RFC9864]        |
 | `Ed25519`       | EdDSA using the Ed25519 parameter set            | `OKP`    | [RFC9864, Section 2.2]             | Fully-specified alg            |
 | `Ed448`         | EdDSA using the Ed448 parameter set              | `OKP`    | [RFC9864, Section 2.2]             | Fully-specified alg            |
+| `ML-DSA-44`     | ML-DSA-44 (FIPS 204, security level 2)           | `AKP`    | [RFC9964, Section 5]               | Post-quantum                   |
+| `ML-DSA-65`     | ML-DSA-65 (FIPS 204, security level 3)           | `AKP`    | [RFC9964, Section 5]               | Post-quantum                   |
+| `ML-DSA-87`     | ML-DSA-87 (FIPS 204, security level 5)           | `AKP`    | [RFC9964, Section 5]               | Post-quantum                   |
 | `HS1`           | HMAC using SHA-1                                 | `oct`    | https://www.w3.org/TR/WebCryptoAPI | Validation Only                |
 | `RS1`           | RSASSA-PKCS1-v1_5 with SHA-1                     | `RSA`    | https://www.w3.org/TR/WebCryptoAPI | Validation Only                |
 | `none`          | No digital signature or MAC performed            |          | [RFC7518, Section 3.6]             | Not usable by mistake          |
@@ -575,6 +579,8 @@ All cryptographic operations are handled by [cryptography](https://cryptography.
 [rfc8037]: https://www.rfc-editor.org/rfc/rfc8037.html
 [rfc8037, section 3.1]: https://www.rfc-editor.org/rfc/rfc8037.html#section-3.1
 [rfc8037, section 3.2]: https://www.rfc-editor.org/rfc/rfc8037.html#section-3.2
+[rfc9964]: https://www.rfc-editor.org/rfc/rfc9964.html
+[rfc9964, section 5]: https://www.rfc-editor.org/rfc/rfc9964.html#section-5
 [rfc8725]: https://www.rfc-editor.org/rfc/rfc8725
 [rfc8812, section 3.1]: https://www.rfc-editor.org/rfc/rfc8812.html#section-3.1
 [rfc8812, section 3.2]: https://www.rfc-editor.org/rfc/rfc8812.html#name-ecdsa-signature-with-secp25

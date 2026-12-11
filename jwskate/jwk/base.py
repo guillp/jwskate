@@ -992,7 +992,7 @@ class Jwk(BaseJsonDict):
         if not self.is_private:
             return self
 
-        params = {name: self.get(name) for name, param in self.PARAMS.items() if not param.is_private}
+        params = {name: self.get(name) for name, param in self.PARAMS.items() if not param.is_private and name != "alg"}
 
         if "key_ops" in self:
             key_ops = list(self.key_ops)
@@ -1384,7 +1384,7 @@ class Jwk(BaseJsonDict):
         self.get_jwa_wrapper(alg)  # raises an exception if alg is not supported
 
         jwk = self.copy()
-        if with_alg:
+        if with_alg and jwk.get("alg") != alg:
             jwk["alg"] = alg
         if with_use:
             jwk["use"] = jwk.use

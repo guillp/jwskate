@@ -62,7 +62,8 @@ class ECJwk(Jwk):
     CURVES: Mapping[str, EllipticCurve] = {curve.name: curve for curve in [P_256, P_384, P_521, secp256k1]}
 
     SIGNATURE_ALGORITHMS: Mapping[str, type[BaseECSignatureAlg]] = {
-        sigalg.name: sigalg for sigalg in [ES256, ES384, ES512, ES256K]
+        **{sigalg.name: sigalg for sigalg in [ES256, ES384, ES512, ES256K]},
+        "ES256k": ES256K,
     }
 
     KEY_MANAGEMENT_ALGORITHMS: Mapping[str, type[EcdhEs]] = {
@@ -188,7 +189,7 @@ class ECJwk(Jwk):
                 raise UnsupportedAlg(alg)
 
         key = ec.generate_private_key(curve.cryptography_curve)
-        pn = key.private_numbers()  # type: ignore[attr-defined]
+        pn = key.private_numbers()
         x = pn.public_numbers.x
         y = pn.public_numbers.y
         d = pn.private_value
@@ -225,7 +226,7 @@ class ECJwk(Jwk):
         y = BinaPy.from_int(public_numbers.y, length=crv.coordinate_size).to("b64u").ascii()
         parameters = {"kty": KeyTypes.EC, "crv": crv.name, "x": x, "y": y, **kwargs}
         if isinstance(cryptography_key, ec.EllipticCurvePrivateKey):
-            pn = cryptography_key.private_numbers()  # type: ignore[attr-defined]
+            pn = cryptography_key.private_numbers()
             d = BinaPy.from_int(pn.private_value, length=crv.coordinate_size).to("b64u").ascii()
             parameters["d"] = d
 
@@ -254,7 +255,7 @@ class ECJwk(Jwk):
     def coordinate_size(self) -> int:
         """The coordinate size to use with the key curve.
 
-        This is 32, 48, or 66 bits.
+        This is 32, 48, or 66 bytes.
 
         """
         return self.curve.coordinate_size

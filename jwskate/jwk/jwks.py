@@ -68,7 +68,8 @@ class JwkSet(BaseJsonDict):
             a list of `Jwk`
 
         """
-        return self.get("keys", [])
+        keys: list[Jwk] = self.get("keys", [])
+        return keys
 
     def get_jwk_by_kid(self, kid: str) -> Jwk:
         """Return a Jwk from this JwkSet, based on its kid.

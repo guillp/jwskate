@@ -56,7 +56,7 @@ class Jwt(BaseCompactToken):
 
         Args:
             value: the token value
-            max_size: maximum allowed size for the JWE token, in bytes.
+            max_size: maximum allowed size for the JWT token, in bytes.
                 Pass a negative or 0 value to disable this check.
 
         """
@@ -65,11 +65,11 @@ class Jwt(BaseCompactToken):
 
         if cls == Jwt:
             if value.count(b".") == 2:  # noqa: PLR2004
-                from .signed import SignedJwt
+                from .signed import SignedJwt  # noqa: PLC0415  # noqa: PLC0415
 
                 return super().__new__(SignedJwt)
             if value.count(b".") == 4:  # noqa: PLR2004
-                from jwskate.jwe import JweCompact
+                from jwskate.jwe import JweCompact  # noqa: PLC0415
 
                 return JweCompact(value, max_size=max_size)
 
@@ -141,7 +141,7 @@ class Jwt(BaseCompactToken):
              alg: the alg to use for signing
 
         """
-        from .signed import SignedJwt
+        from .signed import SignedJwt  # noqa: PLC0415
 
         key = to_jwk(key)
 
@@ -181,7 +181,7 @@ class Jwt(BaseCompactToken):
             the resulting token
 
         """
-        from .signed import SignedJwt
+        from .signed import SignedJwt  # noqa: PLC0415
 
         headers = dict(extra_headers or {}, alg=alg)
         if typ:

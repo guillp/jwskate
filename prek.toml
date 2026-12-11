@@ -51,7 +51,6 @@ hooks = [
       "--show-column-numbers"
     ],
     additional_dependencies = [
-      "types-cryptography==3.3.23.2",
       "pytest-mypy==1.0.0",
       "binapy==0.8.0",
       "freezegun==1.5.1",

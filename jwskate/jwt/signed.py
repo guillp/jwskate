@@ -96,7 +96,7 @@ class SignedJwt(Jwt):
         """Verify this JWT signature using a given key and algorithm(s).
 
         Args:
-          key: the private Jwk to use to verify the signature
+          key: the public Jwk to use to verify the signature
           alg: the alg to use to verify the signature, if only 1 is allowed
           algs: the allowed signature algs, if there are several
 
@@ -116,7 +116,7 @@ class SignedJwt(Jwt):
         Raises:
             InvalidSignature: if the signature does not verify.
 
-        Return:
+        Returns:
             the same `SignedJwt`, if the signature is verified.
 
         Usage:
@@ -187,7 +187,7 @@ class SignedJwt(Jwt):
           a `datetime` initialized from the `iat` claim, or `None` if there is no `iat` claim
 
         Raises:
-            AttributeError: if the `iss` claim cannot be parsed to a date
+            AttributeError: if the `iat` claim cannot be parsed to a date
 
         """
         iat = self.get_claim("iat")
@@ -228,10 +228,10 @@ class SignedJwt(Jwt):
         """Get the *Issuer* (`iss`) claim from this token.
 
         Returns:
-          the issuer, as `str`, or `None` if there is no `ìss` claim
+          the issuer, as `str`, or `None` if there is no `iss` claim
 
         Raises:
-            AttributeError: if the `ìss` claim value is not a string
+            AttributeError: if the `iss` claim value is not a string
 
         """
         iss = self.get_claim("iss")
@@ -365,7 +365,7 @@ class SignedJwt(Jwt):
         alg: str | None = None,
         algs: Iterable[str] | None = None,
         issuer: str | None = None,
-        audience: None | str = None,
+        audience: str | None = None,
         check_exp: bool = True,
         **kwargs: Any,
     ) -> None:
@@ -385,11 +385,11 @@ class SignedJwt(Jwt):
           algs: allowed signature algs, if several
           issuer: the expected issuer for this token.
           audience: the expected audience for this token.
-          check_exp: ìf `True` (default), check that the token is not expired.
+          check_exp: if `True` (default), check that the token is not expired.
           **kwargs: additional claims to check
 
         Returns:
-          Raises exceptions if any validation check fails.
+          `None`. Raises exceptions if any validation check fails.
 
         Raises:
           InvalidSignature: if the signature is not valid
@@ -451,7 +451,7 @@ class SignedJwt(Jwt):
         self,
         *,
         alg: str = "none",
-        typ: str | None | EllipsisType = ...,
+        typ: str | EllipsisType | None = ...,
         extra_headers: Mapping[str, Any] | None = None,
     ) -> SignedJwt:
         """Return a new Jwt with the same payload but without signature.

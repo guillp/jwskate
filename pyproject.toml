@@ -5,7 +5,7 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
 authors = [{ name = "Guillaume Pujol", email = "guillp.dev@pm.me" }]
-version = "0.13.0"
+version = "0.14.0"
 
 classifiers = [
     'Development Status :: 4 - Beta',

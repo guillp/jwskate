@@ -22,6 +22,8 @@ class SignatureAlgs:
     PS384 = "PS384"
     PS512 = "PS512"
     EdDSA = "EdDSA"
+    Ed25519 = "Ed25519"
+    Ed448 = "Ed448"
 
     HS256 = "HS256"
     HS384 = "HS384"
@@ -41,6 +43,8 @@ class SignatureAlgs:
         PS384,
         PS512,
         EdDSA,
+        Ed25519,
+        Ed448,
     }
     ALL = ALL_ASYMMETRIC | ALL_SYMMETRIC
 

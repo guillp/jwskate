@@ -45,7 +45,7 @@ class JwtSigner:
 
     The standardized claims include:
 
-       - `Ìat`: issued at date
+       - `iat`: issued at date
        - `exp`: expiration date
        - `nbf`: not before date
        - `iss`: issuer identifier
@@ -60,8 +60,8 @@ class JwtSigner:
     issuer issues multiple tokens.
 
     Args:
-        issuer: the issuer string to use as `ìss` claim for signed tokens.
         key: the private Jwk to use to sign tokens.
+        issuer: the issuer string to use as `iss` claim for signed tokens.
         alg: the signing alg to use to sign tokens.
         default_lifetime: the default lifetime, in seconds, to use for claim `exp`. This can be overridden
             when calling `.sign()`
@@ -97,7 +97,7 @@ class JwtSigner:
     ) -> SignedJwt:
         """Sign a Jwt.
 
-        Claim 'issuer' will have the value defined at initialization time. Claim `iat`, `nbf` and `exp` will reflect
+        Claim `iss` will have the value defined at initialization time. Claim `iat`, `nbf` and `exp` will reflect
         the current time when the token is signed. `exp` includes `lifetime` seconds in the future, and `nbf`
         includes `leeway` seconds in the past.
 

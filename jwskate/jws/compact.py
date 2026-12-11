@@ -29,7 +29,7 @@ class JwsCompact(BaseCompactToken):
 
     Args:
         value: the JWS token value
-        max_size: maximum allowed size for the JWE token, in bytes.
+        max_size: maximum allowed size for the JWS token, in bytes.
             Pass a negative or 0 value to disable this check.
 
     """
@@ -147,7 +147,7 @@ class JwsCompact(BaseCompactToken):
         Args:
           key: the Jwk to use to validate this signature
           alg: the alg to use, if there is only 1 allowed
-          algs: the allowed algs, if here are several
+          algs: the allowed algs, if there are several
 
         Returns:
          `True` if the signature matches, `False` otherwise
@@ -172,7 +172,7 @@ class JwsCompact(BaseCompactToken):
         Args:
           key: the Jwk to use to validate this signature
           alg: the alg to use, if there is only 1 allowed
-          algs: the allowed algs, if here are several
+          algs: the allowed algs, if there are several
 
         Raises:
             InvalidSignature: if the signature does not verify
@@ -212,7 +212,7 @@ class JwsCompact(BaseCompactToken):
             the resulting token
 
         """
-        from .json import JwsJsonFlat
+        from .json import JwsJsonFlat  # noqa: PLC0415
 
         protected, payload, signature = self.value.split(b".")
 

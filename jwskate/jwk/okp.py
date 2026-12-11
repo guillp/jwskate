@@ -1,7 +1,6 @@
 """This module implements JWK representing Octet Key Pairs from [RFC8037].
 
-[RFC8037]
-: https: //www.rfc-editor.org/rfc/rfc8037.html
+[RFC8037]: https://www.rfc-editor.org/rfc/rfc8037.html
 
 """
 

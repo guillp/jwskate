@@ -23,7 +23,7 @@ from jwskate import *
 |-----------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | A JWK in Python dict                    | `jwk = Jwk({'kty': 'RSA', 'n': '...', ...})`                                                                                                                                                                                    |
 | A JWK in JSON formatted string          | `jwk = Jwk('{"kty": "RSA", "n": "...", ...}')`                                                                                                                                                                                  |
-| A`cryptography` key                     | `jwk = Jwk(cryptography_key)`                                                                                                                                                                                                   |
+| A `cryptography` key                     | `jwk = Jwk(cryptography_key)`                                                                                                                                                                                                   |
 | A public key in a PEM formatted string  | `jwk = Jwk.from_pem(`<br/>`'''-----BEGIN PUBLIC KEY----- MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAp0VYc2zc/6yNzQUSFprv`<br/>`... 3QIDAQAB`<br/>`-----END PUBLIC KEY----- '''`<br/>`)`                                        |
 | A private key in a PEM formatted string | `jwk = Jwk.from_pem(`<br/>`'''-----BEGIN PRIVATE KEY----- MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAp0VYc2zc/6yNzQUSFprv`<br/>`... 3QIDAQAB`<br/>`-----END PRIVATE KEY----- ''',`<br/> `password=b'password_if_any'`<br/> `)` |
 | A private key in a DER binary           | `jwk = Jwk.from_der(b'der_formatted_binary')`                                                                                                                                                                                   |
@@ -36,12 +36,12 @@ From an instance of a `Jwk` named `jwk`:
 
 | To                             | Method                              | Note                            |
 | ------------------------------ | ----------------------------------- | ------------------------------- |
-| A JWK in Python dict           | `jwk` # Jwk is a dict subclass      | you may also do`dict(jwk)`      |
+| A JWK in Python dict           | `jwk` # Jwk is a dict subclass      | you may also do `dict(jwk)`      |
 | A JWK in JSON formatted string | `jwk.to_json()`                     |                                 |
 | A cryptography key             | `jwk.cryptography_key`              |                                 |
 | A PEM formatted string         | `jwk.to_pem(password="mypassword")` | password is optional            |
 | A symmetric key, as bytes      | `jwk.key`                           | only works with kty=oct         |
-| A JWKS                         | `jwk.as_jwks()`                     | will contain`jwk` as single key |
+| A JWKS                         | `jwk.as_jwks()`                     | will contain `jwk` as single key |
 
 ## Inspecting keys
 
@@ -50,13 +50,13 @@ From an instance of a `Jwk` named `jwk`:
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
 | Check privateness        | `jwk.is_private()`                                                                                                             | `bool`                                                                                              |
 | Check symmetricness      | `jwk.is_symmetric()`                                                                                                           | `bool`                                                                                              |
-| Get Key Type             | `jwk.kty`                                                                                                                      | key type, as`str`                                                                                   |
-| Get Alg (if present)     | `jwk.alg`                                                                                                                      | intended algorithm identifier, as`str`                                                              |
-| Get Use                  | `jwk.use`                                                                                                                      | intended key use, if present, or deduced from`alg`                                                  |
+| Get Key Type             | `jwk.kty`                                                                                                                      | key type, as `str`                                                                                   |
+| Get Alg (if present)     | `jwk.alg`                                                                                                                      | intended algorithm identifier, as `str`                                                              |
+| Get Use                  | `jwk.use`                                                                                                                      | intended key use, if present, or deduced from `alg`                                                  |
 | Get Key Ops              | `jwk.key_ops`                                                                                                                  | intended key operations, if present,<br>or deduced from `use`, `kty`, privateness and symmetricness |
 | Get attributes           | `jwk['attribute']`<br>`jwk.attribute`                                                                                          | attribute value                                                                                     |
 | Get thumbprint           | `jwk.thumbprint()`<br>`jwk.thumbprint_uri()`                                                                                   | Computed thumbprint or thumbprint URI                                                               |
-| Get supported algorithms | `jwk.supported_signing_algorithms()`<br>`jwk.supported_key_management_algorithms()`<br>`jwk.supported_encryption_algorithms()` | List of supported algorithms identifiers, as`str`.                                                  |
+| Get supported algorithms | `jwk.supported_signing_algorithms()`<br>`jwk.supported_key_management_algorithms()`<br>`jwk.supported_encryption_algorithms()` | List of supported algorithms identifiers, as `str`.                                                  |
 
 # JWK
 
@@ -167,18 +167,9 @@ jwk = Jwk(
         "d": "EnGZlkoa4VUsnl72LcRRychNJ2FFknm_ph855tNuPZ8",
     }
 )
-assert (
-    jwk.x_coordinate
-    == 41091394722340406951651919287101979028566994134304719828008599584440827098914
-)
-assert (
-    jwk.y_coordinate
-    == 5099336126642036233987555101153084413345413137896124327269101893088581300336
-)
-assert (
-    jwk.ecc_private_key
-    == 8342345011805978907621665437908035545366143771247820774310445528411160853919
-)
+assert jwk.x_coordinate == 41091394722340406951651919287101979028566994134304719828008599584440827098914
+assert jwk.y_coordinate == 5099336126642036233987555101153084413345413137896124327269101893088581300336
+assert jwk.ecc_private_key == 8342345011805978907621665437908035545366143771247820774310445528411160853919
 ```
 
 The available special attributes vary depending on the key type.
@@ -338,10 +329,7 @@ jwk = Jwk(
     }
 )
 cryptography_key = jwk.cryptography_key
-assert (
-    str(cryptography_key.__class__)
-    == "<class 'cryptography.hazmat.backends.openssl.ec._EllipticCurvePrivateKey'>"
-)
+assert str(cryptography_key.__class__) == "<class 'cryptography.hazmat.backends.openssl.ec._EllipticCurvePrivateKey'>"
 ```
 
 ## Signing and verifying data
@@ -497,9 +485,7 @@ iv = b'K"H\xf3@\tt\\\xc78\xc2D'
 tag = b"\xc4\xee\xcf`\xfa\\\x8e\x9dn\xc4>D\xd8\x1d\x8c\x1a"
 
 # obtain the same CEK as the sender, based on our private key, and public data provided by sender
-cek = recipient_private_jwk.recipient_key(
-    encrypted_cek, enc="A256GCM", alg="ECDH-ES", **extra_headers
-)
+cek = recipient_private_jwk.recipient_key(encrypted_cek, enc="A256GCM", alg="ECDH-ES", **extra_headers)
 # and decrypt the message with that CEK (and the IV, Auth Tag and encryption alg identifier provided by sender)
 plaintext_message = cek.decrypt(encrypted_message, iv=iv, tag=tag, enc=enc_alg)
 

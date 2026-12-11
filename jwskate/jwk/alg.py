@@ -30,8 +30,8 @@ class ExpectedAlgRequired(JwskateError):
 class MismatchingAlg(JwskateError):
     """Raised when attempting a cryptographic operation with an unexpected algorithm.
 
-    Signature verification or a decryption operation with an algorithm that does not match the
-    algorithm specified in the key or the token.
+    This happens when a signature verification or a decryption operation is attempted with an
+    algorithm that does not match the algorithm specified in the key or the token.
 
     """
 
@@ -188,7 +188,7 @@ def select_alg_classes(
             return possible_supported_algs
         msg = (
             f"None of the user-specified alg(s) are supported by this key."
-            f" Supported algs are '{', '.join(possible_algs)}'."
+            f" Supported algs are '{', '.join(supported_algs)}'."
         )
         raise UnsupportedAlg(msg)
 

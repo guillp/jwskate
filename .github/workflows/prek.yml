@@ -1,0 +1,34 @@
+# Runs the prek linters (ruff, mypy, biome, actionlint, zizmor, typos, ...) on every pull request
+name: prek
+
+# Controls when the action will run.
+on:
+  # Triggers the workflow on push or pull request events but only for the main branch
+  push:
+    branches: [main, release]
+  pull_request:
+    branches: [main, release]
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# Least privilege: this workflow only reads the repository
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Install prek
+        uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
+        with:
+          install-only: true
+
+      - name: Run all prek hooks
+        run: prek run --all-files

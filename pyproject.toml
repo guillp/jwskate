@@ -86,7 +86,6 @@ line-length = 120
 [tool.ruff.lint]
 extend-select = ["ALL"]
 ignore = [
-    "A003",    # Class attribute shadows a Python builtin (e.g. IANA-registered alg name `dir`)
     "A005",    # Module name shadows a Python standard-library module
     "ANN401",  # `Any` type in function args
     "COM812",  # Missing trailing comma in a tuple
@@ -110,7 +109,7 @@ ignore = [
     "F821",
     "N806",
     "PGH005",
-    "PLC0415", # lazy imports of optional test dependencies (e.g. jwcrypto)
+    "PLC0415",
     "PLR0913",
     "PLR0915",
     "PLR0917",

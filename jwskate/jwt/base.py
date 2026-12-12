@@ -65,7 +65,7 @@ class Jwt(BaseCompactToken):
 
         if cls == Jwt:
             if value.count(b".") == 2:  # noqa: PLR2004
-                from .signed import SignedJwt  # noqa: PLC0415  # noqa: PLC0415
+                from .signed import SignedJwt  # noqa: PLC0415
 
                 return super().__new__(SignedJwt)
             if value.count(b".") == 4:  # noqa: PLR2004

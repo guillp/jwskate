@@ -92,7 +92,7 @@ class JwkParameter:
 
 
 class Jwk(BaseJsonDict):
-    """Represents a Json Web Key (JWK), as specified in RFC7517.
+    """Represents a JSON Web Key (JWK), as specified in RFC7517.
 
     A JWK is a JSON object that represents a cryptographic key.  The
     members of the object represent properties of the key, also called

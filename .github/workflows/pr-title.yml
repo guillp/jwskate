@@ -21,7 +21,7 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
           pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._-]+\))?(!)?:[[:space:]]+\S'
-          if ! printf '%s' "$PR_TITLE" | grep -Eq "$pattern"; then
+          if ! grep -Eq "$pattern" < <(printf '%s' "$PR_TITLE"); then
             echo "::error::PR title must follow Conventional Commits (https://www.conventionalcommits.org), e.g. 'feat: add x' or 'fix(jwk): correct y'. Got: $PR_TITLE"
             exit 1
           fi

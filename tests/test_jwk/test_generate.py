@@ -105,7 +105,7 @@ def test_generate_for_alg(alg: str) -> None:  # noqa: C901
     ],
 )
 def test_generate_for_kty(kty: str, kwargs: dict[str, str]) -> None:
-    with pytest.warns(DeprecationWarning, match="Use 'generate' instead"):
+    with pytest.warns(DeprecationWarning, match=r"Use 'generate' instead"):
         jwk = Jwk.generate_for_kty(kty, **kwargs)
     assert jwk.kty == kty
 

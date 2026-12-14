@@ -28,7 +28,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/astral-sh/ruff-pre-commit"
-rev = "v0.17.6"
+rev = "v0.17.7"
 hooks = [
   {
     id = "ruff",
@@ -61,7 +61,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/biomejs/pre-commit"
-rev = "v2.6.10"
+rev = "v2.6.11"
 hooks = [
   {
     id = "biome-format",
@@ -92,7 +92,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/betterleaks/betterleaks"
-rev = "v2.0.0-rc.17"
+rev = "v2.0.0-rc.21"
 hooks = [
   {
     id = "betterleaks",

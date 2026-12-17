@@ -206,6 +206,11 @@ The generated JWT will include the standardized claims (`iss`, `aud`, `sub`, `ia
 | `RS1`           | RSASSA-PKCS1-v1_5 with SHA-1                     | `RSA`    | https://www.w3.org/TR/WebCryptoAPI | Validation Only                |
 | `none`          | No digital signature or MAC performed            |          | [RFC7518, Section 3.6]             | Not usable by mistake          |
 
+`ES256K` (uppercase `K`) is the secp256k1 algorithm name registered by RFC 8812 and IANA. `ES256k`
+(lowercase `k`) is also accepted by jwskate as a case-variant compatibility alias when selecting an
+EC JWK algorithm. Both names use the same secp256k1 and SHA-256 implementation, but they are distinct
+strings: use `ES256K` for new tokens and do not assume external JOSE implementations accept the alias.
+
 ### Supported Encryption algorithms
 
 

@@ -8,7 +8,12 @@ from __future__ import annotations
 
 
 class SignatureAlgs:
-    """Identifiers for Signature algorithms."""
+    """Identifiers for Signature algorithms.
+
+    `ES256K` is the secp256k1 algorithm name registered by RFC 8812 and IANA. `ES256k` is also
+    accepted as a case-variant compatibility alias by EC JWK algorithm selection; both names map
+    to the same secp256k1 and SHA-256 implementation, but remain distinct strings.
+    """
 
     RS256 = "RS256"
     RS384 = "RS384"

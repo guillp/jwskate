@@ -5,7 +5,7 @@ It includes import/export methods for PEM, DER, X509 and PKCS12 formats.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from binapy import BinaPy
 from cryptography import x509
@@ -22,6 +22,19 @@ class JwkSerializationMixin:
     - a `cryptography_key` attribute
     - an `is_private` property
     """
+
+    if TYPE_CHECKING:
+        cryptography_key: Any
+
+        @property
+        def is_private(self) -> bool:
+            """Return whether this key is private."""
+            ...
+
+        @classmethod
+        def from_cryptography_key(cls, cryptography_key: Any, **kwargs: Any) -> Self:
+            """Build a JWK from a cryptography key."""
+            ...
 
     @classmethod
     def from_pem(

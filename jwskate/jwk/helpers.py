@@ -37,7 +37,7 @@ def to_jwk(
         a Jwk key
 
     """
-    from .base import Jwk
+    from .base import Jwk  # noqa: PLC0415
 
     jwk = key if isinstance(key, Jwk) else Jwk(key)
     return jwk.check(kty=kty, is_private=is_private, is_symmetric=is_symmetric)

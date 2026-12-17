@@ -9,7 +9,6 @@ from binapy import BinaPy
 from typing_extensions import Self
 
 from jwskate import JwkSet
-from jwskate.jwk.base import Jwk
 from jwskate.jwk.helpers import to_jwk
 from jwskate.token import BaseCompactToken
 
@@ -17,6 +16,8 @@ from .signature import InvalidSignature, JwsSignature
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
+
+    from jwskate.jwk.base import Jwk
 
     from .json import JwsJsonFlat, JwsJsonGeneral  # pragma: no cover
 

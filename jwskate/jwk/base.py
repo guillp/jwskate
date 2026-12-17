@@ -47,20 +47,16 @@ from .exceptions import (
     InvalidJwk,
     InvalidParameter,
     MissingParameter,
-    ParameterError,
     UnsupportedKeyType,
     UnsupportedThumbprintHashAlg,
 )
 from .helpers import to_jwk
-from .parameters import JwkParameter
 from .serialization import JwkSerializationMixin
 
 if TYPE_CHECKING:
     from .jwks import JwkSet  # pragma: no cover
     from .oct import SymmetricJwk
-
-
-
+    from .parameters import JwkParameter
 
 
 class Jwk(JwkSerializationMixin, BaseJsonDict):
@@ -1161,5 +1157,3 @@ class Jwk(JwkSerializationMixin, BaseJsonDict):
         """Compare JWK keys, ignoring optional/informational fields."""
         other = to_jwk(other)
         return super(Jwk, self.minimize()).__eq__(other.minimize())
-
-

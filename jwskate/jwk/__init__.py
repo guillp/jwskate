@@ -11,6 +11,7 @@ from .alg import (
     select_alg_classes,
 )
 from .base import Jwk
+from .ec import ECJwk, UnsupportedEllipticCurve
 from .exceptions import (
     InvalidJwk,
     InvalidParameter,
@@ -20,7 +21,6 @@ from .exceptions import (
     UnsupportedThumbprintHashAlg,
 )
 from .helpers import to_jwk
-from .ec import ECJwk, UnsupportedEllipticCurve
 from .jwks import JwkSet, NoKeyFoundWithThisKid
 from .oct import SymmetricJwk
 from .okp import OKPJwk, UnsupportedOKPCurve

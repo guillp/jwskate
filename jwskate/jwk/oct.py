@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import warnings
-from typing import Any, SupportsBytes
+from typing import Any, SupportsBytes, cast
 
 from binapy import BinaPy
 from typing_extensions import override
@@ -165,7 +165,7 @@ class SymmetricJwk(Jwk):
     @property
     def key(self) -> BinaPy:
         """Returns the raw symmetric key, from the `k` parameter, base64u-decoded."""
-        return self.cryptography_key  # type: ignore[no-any-return]
+        return cast("BinaPy", self.cryptography_key)
 
     @property
     def key_size(self) -> int:

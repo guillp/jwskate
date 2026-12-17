@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from functools import cached_property
-from typing import TYPE_CHECKING, Any, SupportsBytes
+from typing import TYPE_CHECKING, Any, SupportsBytes, cast
 
 from binapy import BinaPy
 from typing_extensions import Self
@@ -81,7 +81,7 @@ class JwsSignature(BaseJsonDict):
         if protected is None:
             msg = "This Jws JSON does not contain a 'protected' member"
             raise AttributeError(msg)
-        return BinaPy(protected).decode_from("b64u").parse_from("json")  # type: ignore[no-any-return]
+        return cast("dict[str, Any]", BinaPy(protected).decode_from("b64u").parse_from("json"))
 
     @property
     def header(self) -> Any:

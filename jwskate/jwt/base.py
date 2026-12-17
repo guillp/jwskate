@@ -17,6 +17,9 @@ if TYPE_CHECKING:
 
     from jwskate import SignedJwt  # pragma: no cover
 
+_SIGNED_JWT_DOT_COUNT = 2
+_ENCRYPTED_JWT_DOT_COUNT = 4
+
 
 class InvalidJwt(JwskateError, ValueError):
     """Raised when an invalid Jwt is parsed."""
@@ -64,11 +67,11 @@ class Jwt(BaseCompactToken):
             value = value.encode("ascii")
 
         if cls == Jwt:
-            if value.count(b".") == 2:  # noqa: PLR2004
+            if value.count(b".") == _SIGNED_JWT_DOT_COUNT:
                 from .signed import SignedJwt  # noqa: PLC0415
 
                 return super().__new__(SignedJwt)
-            if value.count(b".") == 4:  # noqa: PLR2004
+            if value.count(b".") == _ENCRYPTED_JWT_DOT_COUNT:
                 from jwskate.jwe import JweCompact  # noqa: PLC0415
 
                 return JweCompact(value, max_size=max_size)

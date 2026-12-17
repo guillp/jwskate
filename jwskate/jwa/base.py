@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
-from typing import TYPE_CHECKING, Generic, SupportsBytes, TypeVar
+from typing import TYPE_CHECKING, Any, Generic, SupportsBytes, TypeVar, cast
 
 from binapy import BinaPy
 from typing_extensions import Self, override
@@ -55,7 +55,8 @@ class BaseAlg:
     @classmethod
     def with_random_key(cls) -> Self:
         """Initialize an instance of this alg with a randomly-generated key."""
-        return cls(cls.generate_key())  # type: ignore[call-arg, attr-defined]
+        alg_class = cast("Any", cls)
+        return cast("Self", alg_class(alg_class.generate_key()))
 
 
 class BaseSymmetricAlg(BaseAlg):
@@ -161,7 +162,7 @@ class BaseAsymmetricAlg(BaseAlg, Generic[Kpriv, Kpub]):
         """
         if not isinstance(self.key, self.private_key_class):
             raise PrivateKeyRequired
-        yield self.key
+        yield cast("Kpriv", self.key)
 
     @contextmanager
     def public_key_required(self) -> Iterator[Kpub]:
@@ -176,12 +177,12 @@ class BaseAsymmetricAlg(BaseAlg, Generic[Kpriv, Kpub]):
         """
         if not isinstance(self.key, self.public_key_class):
             raise PublicKeyRequired
-        yield self.key
+        yield cast("Kpub", self.key)
 
     def public_key(self) -> Kpub:
         """Return the public key matching the private key."""
         if hasattr(self.key, "public_key"):
-            return self.key.public_key()  # type: ignore[no-any-return]
+            return cast("Kpub", self.key.public_key())
         raise NotImplementedError
 
     def public_alg(self) -> Self:

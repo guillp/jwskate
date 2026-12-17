@@ -19,6 +19,8 @@ if TYPE_CHECKING:
 
     from .json import JwsJsonFlat, JwsJsonGeneral  # pragma: no cover
 
+_COMPACT_JWS_PART_COUNT = 3
+
 
 class InvalidJws(ValueError):
     """Raised when an invalid Jws is parsed."""
@@ -39,7 +41,7 @@ class JwsCompact(BaseCompactToken):
 
         parts = BinaPy(self.value).split(b".")
 
-        if len(parts) != 3:  # noqa: PLR2004
+        if len(parts) != _COMPACT_JWS_PART_COUNT:
             msg = "A JWS must contain a header, a payload and a signature, separated by dots"
             raise InvalidJws(msg)
 

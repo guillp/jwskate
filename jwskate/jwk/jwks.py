@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any
 
 from typing_extensions import override
 
+from jwskate.exceptions import JwskateError
 from jwskate.token import BaseJsonDict
 
 from .base import Jwk, to_jwk
@@ -14,7 +15,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 
 
-class NoKeyFoundWithThisKid(KeyError):
+class NoKeyFoundWithThisKid(JwskateError, KeyError):
     """Raised when no key with the specified Key ID is found."""
 
     def __init__(self, kid: str) -> None:

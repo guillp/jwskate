@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any, SupportsBytes
 from binapy import BinaPy
 from typing_extensions import Self
 
+from jwskate.exceptions import JwskateError
 from jwskate.jwk import Jwk, to_jwk
 from jwskate.token import BaseJsonDict
 
@@ -15,7 +16,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 
 
-class InvalidSignature(ValueError):
+class InvalidSignature(JwskateError, ValueError):
     """Raised when trying to validate a token with an invalid signature."""
 
     def __init__(self, data: SupportsBytes, key: Any, alg: str | None, algs: Iterable[str] | None) -> None:

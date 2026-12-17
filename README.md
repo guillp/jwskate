@@ -175,7 +175,7 @@ The generated JWT will include the standardized claims (`iss`, `aud`, `sub`, `ia
 | Token Type                | Support                                                  |
 | ------------------------- | -------------------------------------------------------- |
 | Json Web Signature (JWS)  | ☑ Compact<br/> ☑ JSON Flat <br/> ☑ JSON General <br/> |
-| Json Web Encryption (JWE) | ☑ Compact<br/> ☐ JSON Flat <br/> ☐ JSON General <br/> |
+| Json Web Encryption (JWE) | ☑ Compact<br/> ☑ JSON Flat <br/> ☑ JSON General <br/> |
 | Json Web Tokens (JWT)     | ☑ Signed<br/> ☑ Signed and Encrypted                   |
 
 ### Supported Signature algorithms
@@ -545,7 +545,6 @@ an `alg` or `algs` which does not match that value, a `Warning` will be emitted.
 
 - Complete/enhance/proof-read documentation
 - Better exceptions (create dedicated exception classes, better messages, etc.)
-- Support for JWE in JSON format
 - Better tests
 - Support for Selective-Disclosure JWT
 

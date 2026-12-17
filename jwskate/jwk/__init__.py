@@ -24,6 +24,7 @@ from .ec import ECJwk, UnsupportedEllipticCurve
 from .jwks import JwkSet, NoKeyFoundWithThisKid
 from .oct import SymmetricJwk
 from .okp import OKPJwk, UnsupportedOKPCurve
+from .remote import JwksFetchError, RemoteJwkSet
 from .rsa import RSAJwk
 
 __all__ = [
@@ -34,12 +35,14 @@ __all__ = [
     "InvalidParameter",
     "Jwk",
     "JwkSet",
+    "JwksFetchError",
     "MismatchingAlg",
     "MissingParameter",
     "NoKeyFoundWithThisKid",
     "OKPJwk",
     "ParameterError",
     "RSAJwk",
+    "RemoteJwkSet",
     "SymmetricJwk",
     "UnsupportedAlg",
     "UnsupportedEllipticCurve",

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import warnings
 from functools import cached_property
-from typing import TYPE_CHECKING, Any, SupportsBytes
+from typing import TYPE_CHECKING, Any, SupportsBytes, cast
 
 from binapy import BinaPy
 
@@ -23,6 +23,9 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 
     from jwskate.jwt import SignedJwt
+
+_COMPACT_JWE_PART_COUNT = 5
+_MIN_RECOMMENDED_P2C = 1000
 
 
 class InvalidJwe(JwskateError):
@@ -51,7 +54,7 @@ class JweCompact(BaseCompactToken):
         super().__init__(value, max_size=max_size)
 
         parts = BinaPy(self.value).split(b".")
-        if len(parts) != 5:  # noqa: PLR2004
+        if len(parts) != _COMPACT_JWE_PART_COUNT:
             msg = """a JWE must contain:
     - a header,
     - an encrypted key (CEK),
@@ -148,7 +151,7 @@ There must be 4 dots in total."""
             the enc value
 
         """
-        return self.get_header("enc")  # type: ignore[no-any-return]
+        return cast("str", self.get_header("enc"))
         # header has been checked at init time
 
     @classmethod
@@ -221,10 +224,7 @@ There must be 4 dots in total."""
             MismatchingAlg: if the key has an `alg` parameter that is different from the `alg` used in this token.
 
         """
-        if isinstance(key, JwkSet):  # noqa: SIM108
-            jwk = key.get_jwk_by_kid(self.kid)
-        else:
-            jwk = to_jwk(key)
+        jwk = key.get_jwk_by_kid(self.kid) if isinstance(key, JwkSet) else to_jwk(key)
 
         select_alg_classes(
             jwk.KEY_MANAGEMENT_ALGORITHMS,
@@ -344,7 +344,7 @@ There must be 4 dots in total."""
         if count < 1:
             msg = "PBES2 iteration count must be a positive integer, with a minimum recommended value of 1000."
             raise ValueError(msg)
-        if count < 1000:  # noqa: PLR2004
+        if count < _MIN_RECOMMENDED_P2C:
             warnings.warn("PBES2 iteration count should be > 1000.", stacklevel=2)
         if count > cls.MAX_P2C:
             msg = (

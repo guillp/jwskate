@@ -16,7 +16,7 @@ from collections.abc import Iterable, Mapping
 from contextlib import suppress
 from copy import copy
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, ClassVar, SupportsBytes
+from typing import TYPE_CHECKING, Any, ClassVar, SupportsBytes, cast
 
 from binapy import BinaPy
 from cryptography import x509
@@ -121,7 +121,7 @@ class Jwk(BaseJsonDict):
 
     """
 
-    __hash__ = None  # type: ignore[assignment]  # JWKs are mutable mappings, hence unhashable
+    __hash__: Any = None  # JWKs are mutable mappings, hence unhashable
 
     @classmethod
     def generate_for_alg(cls, alg: str, **kwargs: Any) -> Jwk:
@@ -215,7 +215,7 @@ class Jwk(BaseJsonDict):
 
                 for jwk_class in Jwk.__subclasses__():
                     if kty == jwk_class.KEY_TYPE:
-                        return super().__new__(jwk_class)  # type: ignore[return-value]
+                        return cast("Self", super().__new__(jwk_class))
 
                 msg = "Unsupported Key Type"
                 raise InvalidJwk(msg, kty)
@@ -1124,18 +1124,24 @@ class Jwk(BaseJsonDict):
         if self.is_private:
             encryption: serialization.KeySerializationEncryption
             encryption = serialization.BestAvailableEncryption(password) if password else serialization.NoEncryption()
-            return self.cryptography_key.private_bytes(  # type: ignore[no-any-return]
-                serialization.Encoding.PEM,
-                serialization.PrivateFormat.PKCS8,
-                encryption,
+            return cast(
+                "bytes",
+                self.cryptography_key.private_bytes(
+                    serialization.Encoding.PEM,
+                    serialization.PrivateFormat.PKCS8,
+                    encryption,
+                ),
             ).decode()
 
         if password:
             msg = "Public keys cannot be encrypted when serialized."
             raise ValueError(msg)
-        return self.cryptography_key.public_bytes(  # type: ignore[no-any-return]
-            serialization.Encoding.PEM,
-            serialization.PublicFormat.SubjectPublicKeyInfo,
+        return cast(
+            "bytes",
+            self.cryptography_key.public_bytes(
+                serialization.Encoding.PEM,
+                serialization.PublicFormat.SubjectPublicKeyInfo,
+            ),
         ).decode()
 
     @classmethod

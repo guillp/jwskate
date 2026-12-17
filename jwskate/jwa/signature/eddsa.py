@@ -12,12 +12,12 @@ from typing_extensions import Self, override
 
 from jwskate.jwa.base import BaseAsymmetricAlg, BaseSignatureAlg
 
+EdDsaPrivateKey = ed25519.Ed25519PrivateKey | ed448.Ed448PrivateKey
+EdDsaPublicKey = ed25519.Ed25519PublicKey | ed448.Ed448PublicKey
+
 
 class EdDsa(
-    BaseAsymmetricAlg[
-        ed25519.Ed25519PrivateKey | ed448.Ed448PrivateKey,
-        ed25519.Ed25519PublicKey | ed448.Ed448PublicKey,
-    ],
+    BaseAsymmetricAlg[EdDsaPrivateKey, EdDsaPublicKey],
     BaseSignatureAlg,
 ):
     """EdDSA signature algorithms.
@@ -27,8 +27,14 @@ class EdDsa(
 
     """
 
-    private_key_class = (ed25519.Ed25519PrivateKey, ed448.Ed448PrivateKey)
-    public_key_class = (ed25519.Ed25519PublicKey, ed448.Ed448PublicKey)
+    private_key_class: tuple[type[EdDsaPrivateKey], ...] = (
+        ed25519.Ed25519PrivateKey,
+        ed448.Ed448PrivateKey,
+    )
+    public_key_class: tuple[type[EdDsaPublicKey], ...] = (
+        ed25519.Ed25519PublicKey,
+        ed448.Ed448PublicKey,
+    )
 
     name = "EdDSA"
     description = __doc__
@@ -69,8 +75,8 @@ class Ed25519Dsa(EdDsa):
     description = __doc__
     hashing_alg = hashes.SHA256()
 
-    private_key_class = ed25519.Ed25519PrivateKey  # type: ignore[assignment]
-    public_key_class = ed25519.Ed25519PublicKey  # type: ignore[assignment]
+    private_key_class: tuple[type[EdDsaPrivateKey], ...] = (ed25519.Ed25519PrivateKey,)
+    public_key_class: tuple[type[EdDsaPublicKey], ...] = (ed25519.Ed25519PublicKey,)
 
     @classmethod
     @override
@@ -85,8 +91,8 @@ class Ed448Dsa(EdDsa):
     description = __doc__
     hashing_alg = hashes.SHAKE256(114)
 
-    private_key_class = ed448.Ed448PrivateKey  # type: ignore[assignment]
-    public_key_class = ed448.Ed448PublicKey  # type: ignore[assignment]
+    private_key_class: tuple[type[EdDsaPrivateKey], ...] = (ed448.Ed448PrivateKey,)
+    public_key_class: tuple[type[EdDsaPublicKey], ...] = (ed448.Ed448PublicKey,)
 
     @classmethod
     @override

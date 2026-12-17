@@ -101,17 +101,26 @@ class JwkSet(BaseJsonDict):
     def add_jwk(
         self,
         key: Jwk | Mapping[str, Any] | Any,
+        *,
+        allow_duplicate_kid: bool = False,
     ) -> str:
         """Add a Jwk in this JwkSet.
 
         Args:
           key: the Jwk to add (either a `Jwk` instance, or a dict containing the Jwk parameters)
+          allow_duplicate_kid: if `True`, allow another key with the same Key ID; defaults to `False`
 
         Returns:
           the key ID. It will be generated if missing from the given Jwk.
 
+        Raises:
+          ValueError: if a key with the same Key ID is already present and duplicates are not allowed
+
         """
         key = to_jwk(key).with_kid_thumbprint()
+        if not allow_duplicate_kid and any(jwk.get("kid") == key.kid for jwk in self.jwks):
+            msg = f"A Jwk with Key ID '{key.kid}' already exists in this JwkSet."
+            raise ValueError(msg)
 
         self.data.setdefault("keys", [])
         self.data["keys"].append(key)

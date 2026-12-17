@@ -9,6 +9,7 @@ from binapy import BinaPy
 from typing_extensions import Self
 
 from jwskate import JwkSet
+from jwskate.exceptions import JwskateError
 from jwskate.jwk.base import Jwk, to_jwk
 from jwskate.token import BaseCompactToken
 
@@ -20,7 +21,7 @@ if TYPE_CHECKING:
     from .json import JwsJsonFlat, JwsJsonGeneral  # pragma: no cover
 
 
-class InvalidJws(ValueError):
+class InvalidJws(JwskateError, ValueError):
     """Raised when an invalid Jws is parsed."""
 
 

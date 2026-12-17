@@ -15,6 +15,7 @@ from cryptography.hazmat.primitives.asymmetric import ed448, ed25519, x448, x255
 from typing_extensions import override
 
 from jwskate import KeyTypes
+from jwskate.exceptions import JwskateError
 from jwskate.jwa import (
     X448,
     X25519,
@@ -37,7 +38,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
 
-class UnsupportedOKPCurve(KeyError):
+class UnsupportedOKPCurve(JwskateError, KeyError):
     """Raised when an unsupported OKP curve is requested."""
 
 

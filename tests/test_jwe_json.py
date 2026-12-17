@@ -157,13 +157,13 @@ def test_jwe_json_invalid_members() -> None:
 
 
 def _jwcrypto_symmetric_key(key: SymmetricJwk) -> Any:
-    import jwcrypto.jwk
+    import jwcrypto.jwk  # type: ignore[import-untyped]
 
     return jwcrypto.jwk.JWK(kty="oct", k=BinaPy(key.key).to("b64u").ascii(), kid=key.kid)
 
 
 def test_jwe_json_flat_jwcrypto_interoperability() -> None:
-    import jwcrypto.jwe
+    import jwcrypto.jwe  # type: ignore[import-untyped]
     import jwcrypto.jwk
 
     payload = b"flat interoperability"

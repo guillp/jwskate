@@ -1,4 +1,4 @@
-# Runs the prek linters (ruff, mypy, biome, actionlint, zizmor, typos, ...) on every pull request
+# Runs the prek linters (ruff, mypy, biome, jactionlint, zizmor, typos, ...) on every pull request
 name: prek
 
 # Controls when the action will run.

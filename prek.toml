@@ -71,12 +71,12 @@ hooks = [
 ]
 
 [[repos]]
-repo = "https://github.com/rhysd/actionlint"
-rev = "914e7df21a07ef503a81201c76d2b11c789d3fca"  # frozen: v1.7.12
+repo = "https://github.com/jdx/jactionlint"
+rev = "a802612e0846e690cda57bfdd3113b53cf4683a2"  # frozen: v2.7.2
 hooks = [
   {
-    id = "actionlint",
-    name = "🐙 GitHub Actions · actionlint · Lint workflow files"
+    id = "jactionlint",
+    name = "🐙 GitHub Actions · jactionlint · Lint workflow files"
   }
 ]
 

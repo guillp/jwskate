@@ -6,6 +6,10 @@ on:
     types: [opened, reopened, edited, synchronize]
     branches: [main, release]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 # Least privilege: this workflow only reads the repository
 permissions:
   contents: read

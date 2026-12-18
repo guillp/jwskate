@@ -57,3 +57,21 @@ jobs:
 
       - name: Run tests
         run: uv run pytest
+
+  audit:
+    name: Dependency audit
+    # Scans uv.lock for known vulnerabilities. Non-blocking until the lock is
+    # free of untriaged advisories, then drop continue-on-error to enforce it.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+
+      - name: Audit dependencies for known vulnerabilities
+        run: uv audit

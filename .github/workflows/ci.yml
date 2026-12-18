@@ -32,6 +32,7 @@ jobs:
           SKIP: no-commit-to-branch
         run: prek run --all-files
 
+    timeout-minutes: 30
   test:
     name: Test with Python ${{ matrix.python-version }}
     strategy:
@@ -58,6 +59,7 @@ jobs:
       - name: Run tests
         run: uv run pytest
 
+    timeout-minutes: 30
   audit:
     name: Dependency audit
     # Scans uv.lock for known vulnerabilities. Non-blocking until the lock is
@@ -75,3 +77,5 @@ jobs:
 
       - name: Audit dependencies for known vulnerabilities
         run: uv audit
+
+    timeout-minutes: 30

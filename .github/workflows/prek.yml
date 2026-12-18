@@ -40,3 +40,5 @@ jobs:
           # (push events) or a detached HEAD (pull_request events), so it would always fail
           SKIP: no-commit-to-branch
         run: prek run --all-files
+
+    timeout-minutes: 30

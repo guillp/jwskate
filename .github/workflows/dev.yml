@@ -61,3 +61,5 @@ jobs:
           fail_ci_if_error: true
           files: coverage.xml
           verbose: true
+
+    timeout-minutes: 30

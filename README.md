@@ -169,6 +169,20 @@ The generated JWT will include the standardized claims (`iss`, `aud`, `sub`, `ia
 - Relies on [cryptography](https://cryptography.io) for all cryptographic operations
 - Relies on [BinaPy](https://guillp.github.io/binapy/) for binary data manipulations
 
+### Performance benchmarks
+
+A stdlib-only benchmark runner covers JWK signing and verification, compact JWS, JWT, and compact JWE operations:
+
+```bash
+uv run python benchmarks/run.py
+uv run python benchmarks/run.py --number 1000 --repeat 7 --warmup 100
+uv run python benchmarks/run.py --json
+```
+
+Use `--case <name>` to select a case and repeat the option to select several. Keys and tokens are created once during
+setup and are excluded from the timings. The runner reports per-operation samples, so compare results from the same
+Python version, machine, and workload rather than treating microbenchmark numbers as universal constants.
+
 ### Supported Token Types
 
 
@@ -205,6 +219,11 @@ The generated JWT will include the standardized claims (`iss`, `aud`, `sub`, `ia
 | `HS1`           | HMAC using SHA-1                                 | `oct`    | https://www.w3.org/TR/WebCryptoAPI | Validation Only                |
 | `RS1`           | RSASSA-PKCS1-v1_5 with SHA-1                     | `RSA`    | https://www.w3.org/TR/WebCryptoAPI | Validation Only                |
 | `none`          | No digital signature or MAC performed            |          | [RFC7518, Section 3.6]             | Not usable by mistake          |
+
+`ES256K` (uppercase `K`) is the secp256k1 algorithm name registered by RFC 8812 and IANA. `ES256k`
+(lowercase `k`) is also accepted by jwskate as a case-variant compatibility alias when selecting an
+EC JWK algorithm. Both names use the same secp256k1 and SHA-256 implementation, but they are distinct
+strings: use `ES256K` for new tokens and do not assume external JOSE implementations accept the alias.
 
 ### Supported Encryption algorithms
 

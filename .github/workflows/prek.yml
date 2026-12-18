@@ -1,4 +1,4 @@
-# Runs the prek linters (ruff, mypy, biome, actionlint, zizmor, typos, ...) on every pull request
+# Runs the prek linters (ruff, mypy, biome, jactionlint, zizmor, typos, ...) on every pull request
 name: prek
 
 # Controls when the action will run.
@@ -11,6 +11,10 @@ on:
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 # Least privilege: this workflow only reads the repository
 permissions:
@@ -36,3 +40,5 @@ jobs:
           # (push events) or a detached HEAD (pull_request events), so it would always fail
           SKIP: no-commit-to-branch
         run: prek run --all-files
+
+    timeout-minutes: 30

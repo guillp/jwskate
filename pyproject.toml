@@ -27,6 +27,10 @@ homepage = "https://github.com/guillp/jwskate"
 documentation = "https://guillp.github.io/jwskate/"
 pypi = "https://pypi.org/project/jwskate/"
 
+[tool.uv]
+# Rolling 12-day cooldown: ignore packages released in the last 12 days
+exclude-newer = "12 days ago"
+
 [tool.hatch.build.targets.wheel]
 packages = ["jwskate"]
 

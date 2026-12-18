@@ -24,7 +24,8 @@ from jwskate.jwa import (
     RsaEsPcks1v1_5,
 )
 
-from .base import Jwk, JwkParameter
+from .base import Jwk
+from .parameters import JwkParameter
 
 
 class RSAJwk(Jwk):

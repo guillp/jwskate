@@ -5,13 +5,18 @@ on:
     - cron: "0 2 * * 1"
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pull-requests: write
+concurrency:
+  group: prek-autoupdate-${{ github.repository }}
+  cancel-in-progress: false
+
+permissions: {}
 
 jobs:
   auto-update:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -36,3 +41,5 @@ jobs:
             Update versions of tools in the prek
             config to the latest version
           labels: dependencies
+
+    timeout-minutes: 30

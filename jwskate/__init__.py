@@ -85,7 +85,7 @@ from .jwa import (
     RsaEsPcks1v1_5,
     secp256k1,
 )
-from .jwe import InvalidJwe, JweCompact
+from .jwe import InvalidJwe, JweCompact, JweJsonFlat, JweJsonGeneral
 from .jwk import (
     AKPJwk,
     ECJwk,
@@ -192,6 +192,8 @@ __all__ = [
     "InvalidParameter",
     "InvalidSignature",
     "JweCompact",
+    "JweJsonFlat",
+    "JweJsonGeneral",
     "Jwk",
     "JwkSet",
     "JwsCompact",

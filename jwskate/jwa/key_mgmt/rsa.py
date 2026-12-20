@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, SupportsBytes
+from typing import TYPE_CHECKING, Self, SupportsBytes
 
 from binapy import BinaPy
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
-from typing_extensions import Self, override
+from typing_extensions import override
 
 from jwskate.jwa.base import BaseAsymmetricAlg, BaseKeyManagementAlg
 

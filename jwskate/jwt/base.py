@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
 from binapy import BinaPy
@@ -311,7 +311,7 @@ class Jwt(BaseCompactToken):
             An integer timestamp
 
         """
-        return int(datetime.now(timezone.utc).timestamp()) + delta_seconds
+        return int(datetime.now(UTC).timestamp()) + delta_seconds
 
     @classmethod
     def timestamp_to_datetime(cls, timestamp: int) -> datetime:
@@ -326,4 +326,4 @@ class Jwt(BaseCompactToken):
             the corresponding `datetime` in UTC timezone
 
         """
-        return datetime.fromtimestamp(timestamp, tz=timezone.utc)
+        return datetime.fromtimestamp(timestamp, tz=UTC)

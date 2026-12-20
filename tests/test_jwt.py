@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import freezegun
 import pytest
@@ -68,9 +68,9 @@ def test_signed_jwt() -> None:
     assert jwt.nonce == "nonce"
     assert jwt.amr == ["pwd", "otp"]
     assert jwt.exp == 1629204620
-    assert jwt.expires_at == datetime.fromtimestamp(1629204620, tz=timezone.utc)
-    assert jwt.issued_at == datetime.fromtimestamp(1629204560, tz=timezone.utc)
-    assert jwt.not_before == datetime.fromtimestamp(1629204560, tz=timezone.utc)
+    assert jwt.expires_at == datetime.fromtimestamp(1629204620, tz=UTC)
+    assert jwt.issued_at == datetime.fromtimestamp(1629204560, tz=UTC)
+    assert jwt.not_before == datetime.fromtimestamp(1629204560, tz=UTC)
     assert jwt.nonce == jwt["nonce"]
 
     # validating with the appropriate key must work
@@ -105,7 +105,7 @@ def test_unprotected() -> None:
 def test_jwt_signer_and_verifier(issuer: str) -> None:
     audience = "some_audience"
     signer = JwtSigner.with_random_key(issuer=issuer, alg="ES256")
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     jwt = signer.sign(subject="some_id", audience=audience, extra_claims={"foo": "bar"})
     assert isinstance(jwt, SignedJwt)
     assert jwt.subject == "some_id"
@@ -571,7 +571,7 @@ def test_timestamp() -> None:
     assert isinstance(now_ts, int)
     assert now_ts == 1665139215
     assert Jwt.timestamp_to_datetime(now_ts) == datetime(
-        year=2022, month=10, day=7, hour=10, minute=40, second=15, tzinfo=timezone.utc
+        year=2022, month=10, day=7, hour=10, minute=40, second=15, tzinfo=UTC
     )
 
     assert Jwt.timestamp(+60) == 1665139275

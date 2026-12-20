@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
-from typing import TYPE_CHECKING, Generic, SupportsBytes, TypeVar
+from typing import TYPE_CHECKING, Generic, Self, SupportsBytes, TypeVar
 
 from binapy import BinaPy
-from typing_extensions import Self, override
+from typing_extensions import override
 
 from jwskate.exceptions import JwskateError
 

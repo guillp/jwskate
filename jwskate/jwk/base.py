@@ -21,11 +21,10 @@ import warnings
 from collections.abc import Iterable, Mapping
 from contextlib import suppress
 from copy import copy
-from typing import TYPE_CHECKING, Any, ClassVar, SupportsBytes
+from typing import TYPE_CHECKING, Any, ClassVar, Self, SupportsBytes
 
 from binapy import BinaPy
 from cryptography.hazmat.primitives.asymmetric import ec, x448, x25519
-from typing_extensions import Self
 
 from jwskate.jwa import (
     BaseAESEncryptionAlg,

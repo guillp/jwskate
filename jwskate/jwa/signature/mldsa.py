@@ -10,12 +10,12 @@ ML-DSA-44, ML-DSA-65 and ML-DSA-87 parameter sets for use in JOSE.
 
 from __future__ import annotations
 
-from typing import SupportsBytes
+from typing import Self, SupportsBytes
 
 from binapy import BinaPy
 from cryptography import exceptions
 from cryptography.hazmat.primitives.asymmetric import mldsa
-from typing_extensions import Self, override
+from typing_extensions import override
 
 from jwskate.jwa.base import BaseAsymmetricAlg, BaseSignatureAlg
 

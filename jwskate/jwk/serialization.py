@@ -5,13 +5,13 @@ It includes import/export methods for PEM, DER, X509 and PKCS12 formats.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Self
 
 from binapy import BinaPy
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.serialization import pkcs12
-from typing_extensions import Self, deprecated
+from typing_extensions import deprecated
 
 
 class JwkSerializationMixin:

@@ -32,7 +32,8 @@ from jwskate.jwa import (
 )
 
 from .alg import UnsupportedAlg
-from .base import Jwk, JwkParameter
+from .base import Jwk
+from .parameters import JwkParameter
 
 if TYPE_CHECKING:
     from collections.abc import Mapping

@@ -9,7 +9,8 @@ from typing_extensions import override
 from jwskate.exceptions import JwskateError
 from jwskate.token import BaseJsonDict
 
-from .base import Jwk, to_jwk
+from .base import Jwk
+from .helpers import to_jwk
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping

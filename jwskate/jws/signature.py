@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 from functools import cached_property
-from typing import TYPE_CHECKING, Any, SupportsBytes
+from typing import TYPE_CHECKING, Any, Self, SupportsBytes
 
 from binapy import BinaPy
-from typing_extensions import Self
 
 from jwskate.jwk import Jwk, to_jwk
 from jwskate.token import BaseJsonDict

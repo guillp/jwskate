@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 from functools import cached_property
-from typing import TYPE_CHECKING, Any, SupportsBytes
+from typing import TYPE_CHECKING, Any, Self, SupportsBytes
 
 from binapy import BinaPy
-from typing_extensions import Self
 
 from jwskate import JwkSet
-from jwskate.jwk.base import Jwk, to_jwk
+from jwskate.exceptions import JwskateError
+from jwskate.jwk.helpers import to_jwk
 from jwskate.token import BaseCompactToken
 
 from .signature import InvalidSignature, JwsSignature
@@ -17,12 +17,14 @@ from .signature import InvalidSignature, JwsSignature
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 
+    from jwskate.jwk.base import Jwk
+
     from .json import JwsJsonFlat, JwsJsonGeneral  # pragma: no cover
 
 _COMPACT_JWS_PART_COUNT = 3
 
 
-class InvalidJws(ValueError):
+class InvalidJws(JwskateError, ValueError):
     """Raised when an invalid Jws is parsed."""
 
 

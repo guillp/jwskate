@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from typing import Any, SupportsBytes
+from typing import Any, Self, SupportsBytes
 
 from binapy import BinaPy
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, x448, x25519
 from cryptography.hazmat.primitives.kdf.concatkdf import ConcatKDFHash
-from typing_extensions import Self, override
+from typing_extensions import override
 
 from jwskate.jwa.base import BaseAsymmetricAlg, BaseKeyManagementAlg
 

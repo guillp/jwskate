@@ -3,7 +3,7 @@ name = "jwskate"
 description = "A Pythonic implementation of the JOSE / JSON Web Crypto related RFCs (JWS, JWK, JWA, JWT, JWE)"
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [{ name = "Guillaume Pujol", email = "guillp.dev@pm.me" }]
 version = "0.14.0"
 
@@ -13,7 +13,6 @@ classifiers = [
     'Topic :: Security',
     'License :: OSI Approved :: MIT License',
     'Programming Language :: Python :: 3',
-    'Programming Language :: Python :: 3.10',
     'Programming Language :: Python :: 3.11',
     'Programming Language :: Python :: 3.12',
     'Programming Language :: Python :: 3.13',
@@ -26,6 +25,10 @@ dependencies = ["cryptography>=48", "typing-extensions>=4.3", "binapy>=0.8"]
 homepage = "https://github.com/guillp/jwskate"
 documentation = "https://guillp.github.io/jwskate/"
 pypi = "https://pypi.org/project/jwskate/"
+
+[tool.uv]
+# Rolling 12-day cooldown: ignore packages released in the last 12 days
+exclude-newer = "12 days ago"
 
 [tool.hatch.build.targets.wheel]
 packages = ["jwskate"]
@@ -79,7 +82,7 @@ wrap-descriptions = 120
 blank = true
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py311"
 line-length = 120
 
 

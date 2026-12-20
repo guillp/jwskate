@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from functools import cached_property
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Self
 
 from binapy import BinaPy
-from typing_extensions import Self
 
 from jwskate import JwkSet
 from jwskate.jwe import JweCompact
@@ -157,7 +156,7 @@ class SignedJwt(Jwt):
         exp = self.expires_at
         if exp is None:
             return None
-        return exp < (datetime.now(timezone.utc) + timedelta(seconds=leeway))
+        return exp < (datetime.now(UTC) + timedelta(seconds=leeway))
 
     @cached_property
     def expires_at(self) -> datetime | None:

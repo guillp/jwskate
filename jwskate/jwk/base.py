@@ -1,4 +1,4 @@
-"""This module contains the `Jwk` class and associated helpers.
+"""This module contains the `Jwk` class.
 
 `Jwk` provides the main interface for using or interacting with JWK keys.
 
@@ -6,6 +6,12 @@ Subclasses of `Jwk` will implement the specific key types, like RSA, EC, OKP, an
 interface to access the specific attributes for each key type. Unless you are dealing with a
 specific key type and want to access its internal, type-dependent attributes, you should only
 need to use the interface from `Jwk`.
+
+Supporting modules:
+- `exceptions`: JWK-specific exception classes
+- `parameters`: `JwkParameter` dataclass
+- `serialization`: `JwkSerializationMixin` with PEM/DER/X509/PKCS12 import/export
+- `helpers`: `to_jwk()` conversion helper
 
 """
 
@@ -15,17 +21,11 @@ import warnings
 from collections.abc import Iterable, Mapping
 from contextlib import suppress
 from copy import copy
-from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, ClassVar, SupportsBytes, cast
+from typing import TYPE_CHECKING, Any, ClassVar, Self, SupportsBytes, cast
 
 from binapy import BinaPy
-from cryptography import x509
-from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec, x448, x25519
-from cryptography.hazmat.primitives.serialization import pkcs12
-from typing_extensions import Self, deprecated
 
-from jwskate.exceptions import JwskateError
 from jwskate.jwa import (
     BaseAESEncryptionAlg,
     BaseAesGcmKeyWrap,
@@ -42,56 +42,23 @@ from jwskate.jwa import (
 from jwskate.token import BaseJsonDict
 
 from .alg import ExpectedAlgRequired, UnsupportedAlg, select_alg_class
+from .exceptions import (
+    InvalidJwk,
+    InvalidParameter,
+    MissingParameter,
+    UnsupportedKeyType,
+    UnsupportedThumbprintHashAlg,
+)
+from .helpers import to_jwk
+from .serialization import JwkSerializationMixin
 
 if TYPE_CHECKING:
     from .jwks import JwkSet  # pragma: no cover
     from .oct import SymmetricJwk
+    from .parameters import JwkParameter
 
 
-class UnsupportedKeyType(JwskateError):
-    """Raised when an unsupported Key Type is requested."""
-
-
-class InvalidJwk(JwskateError):
-    """Raised when an invalid JWK is encountered."""
-
-
-class ParameterError(JwskateError):
-    """Raised when a missing, invalid or unexpected parameter is found in a Jwk."""
-
-    def __init__(self, message: str, jwk: Jwk, param: str, value: Any = None) -> None:
-        super().__init__(message)
-        self.jwk = jwk
-        self.param = param
-        self.value = value
-
-
-class MissingParameter(ParameterError, AttributeError):
-    """Raised when trying to access a missing parameter in a Jwk."""
-
-    def __init__(self, jwk: Jwk, param: str) -> None:
-        super().__init__(f"Parameter '{param}' is missing from this Jwk.", jwk, param)
-
-
-class InvalidParameter(ParameterError):
-    """Raised when a parameter with an unexpected type is found in a Jwk."""
-
-
-class UnsupportedThumbprintHashAlg(JwskateError):
-    """Raised when an unsupported hash algorithm is requested for a key thumbprint."""
-
-
-@dataclass(frozen=True)
-class JwkParameter:
-    """Describe known JWK parameters."""
-
-    description: str
-    is_private: bool
-    is_required: bool
-    kind: str
-
-
-class Jwk(BaseJsonDict):
+class Jwk(JwkSerializationMixin, BaseJsonDict):
     """Represents a JSON Web Key (JWK), as specified in RFC7517.
 
     A JWK is a JSON object that represents a cryptographic key.  The
@@ -1066,235 +1033,6 @@ class Jwk(BaseJsonDict):
         raise NotImplementedError
 
     @classmethod
-    def from_pem(
-        cls,
-        pem: bytes | str,
-        password: bytes | str | None = None,
-        **kwargs: Any,
-    ) -> Jwk:
-        """Load a `Jwk` from a PEM encoded private or public key.
-
-        Args:
-          pem: the PEM encoded data to load
-          password: the password to decrypt the PEM, if required. Should be bytes.
-              If it is a string, it will be encoded with UTF-8.
-          **kwargs: additional members to include in the `Jwk` (e.g. `kid`, `use`)
-
-        Returns:
-            a `Jwk` instance from the loaded key
-
-        """
-        pem = pem.encode() if isinstance(pem, str) else pem
-        password = password.encode("UTF-8") if isinstance(password, str) else password
-
-        cryptography_key: Any
-        try:
-            cryptography_key = serialization.load_pem_private_key(pem, password)
-        except ValueError as private_exc:
-            try:
-                cryptography_key = serialization.load_pem_public_key(pem)
-
-            except ValueError:
-                msg = "The provided data is not a private or a public PEM encoded key."
-                raise ValueError(msg) from private_exc
-            if password is not None:
-                msg = (
-                    "A public key was loaded from PEM, while a password was provided for decryption. "
-                    "Only private keys are encrypted using a password."
-                )
-                raise ValueError(msg) from None
-
-        return cls.from_cryptography_key(cryptography_key, **kwargs)
-
-    def to_pem(self, password: bytes | str | None = None) -> str:
-        """Serialize this key to PEM format.
-
-        For private keys, you can provide a password for encryption. This password should be `bytes`. A `str` is also
-        accepted, and will be encoded to `bytes` using UTF-8 before it is used as encryption key.
-
-        Args:
-          password: password to use to encrypt the PEM.
-
-        Returns:
-            the PEM serialized key
-
-        """
-        password = password.encode("UTF-8") if isinstance(password, str) else password
-
-        if self.is_private:
-            encryption: serialization.KeySerializationEncryption
-            encryption = serialization.BestAvailableEncryption(password) if password else serialization.NoEncryption()
-            return cast(
-                "bytes",
-                self.cryptography_key.private_bytes(
-                    serialization.Encoding.PEM,
-                    serialization.PrivateFormat.PKCS8,
-                    encryption,
-                ),
-            ).decode()
-
-        if password:
-            msg = "Public keys cannot be encrypted when serialized."
-            raise ValueError(msg)
-        return cast(
-            "bytes",
-            self.cryptography_key.public_bytes(
-                serialization.Encoding.PEM,
-                serialization.PublicFormat.SubjectPublicKeyInfo,
-            ),
-        ).decode()
-
-    @classmethod
-    def from_der(
-        cls,
-        der: bytes,
-        password: bytes | str | None = None,
-        **kwargs: Any,
-    ) -> Jwk:
-        """Load a `Jwk` from a DER encoded key."""
-        password = password.encode("UTF-8") if isinstance(password, str) else password
-
-        cryptography_key: Any
-        try:
-            cryptography_key = serialization.load_der_private_key(der, password)
-        except ValueError as private_exc:
-            try:
-                cryptography_key = serialization.load_der_public_key(der)
-            except ValueError:
-                msg = "The provided data is not a private or a public DER encoded key."
-                raise ValueError(msg) from private_exc
-            if password is not None:
-                msg = (
-                    "A public key was loaded from DER, while a password was provided for decryption. "
-                    "Only private keys are encrypted using a password."
-                )
-                raise ValueError(msg) from None
-
-        return cls.from_cryptography_key(cryptography_key, **kwargs)
-
-    def to_der(self, password: bytes | str | None = None) -> BinaPy:
-        """Serialize this key to DER encoding.
-
-        For private keys, you can provide a password for encryption. This password should be bytes. A `str` is also
-        accepted, and will be encoded to `bytes` using UTF-8 before it is used as encryption key.
-
-        Args:
-          password: password to use to encrypt the PEM. Should be bytes.
-            If it is a string, it will be encoded to bytes with UTF-8.
-
-        Returns:
-            the DER serialized key
-
-        """
-        password = password.encode("UTF-8") if isinstance(password, str) else password
-
-        if self.is_private:
-            encryption: serialization.KeySerializationEncryption
-            encryption = serialization.BestAvailableEncryption(password) if password else serialization.NoEncryption()
-            return BinaPy(
-                self.cryptography_key.private_bytes(
-                    serialization.Encoding.DER,
-                    serialization.PrivateFormat.PKCS8,
-                    encryption,
-                ),
-            )
-
-        if password:
-            msg = "Public keys cannot be encrypted when serialized."
-            raise ValueError(msg)
-        return BinaPy(
-            self.cryptography_key.public_bytes(
-                serialization.Encoding.DER,
-                serialization.PublicFormat.SubjectPublicKeyInfo,
-            ),
-        )
-
-    @classmethod
-    def from_x509_cert(
-        cls,
-        cert: x509.Certificate,
-        *,
-        include_x5t: bool = False,
-        include_x5t_s256: bool = False,
-    ) -> Self:
-        """Load a Public Key from a `cryptography` X509 `Certificate` instance.
-
-        You may include the certificate thumbprint in the resulting `Jwk`:
-        - set `include_x5t` to `True` to include a `x5t` parameter (hashed with SHA1)
-        - set `include_x5t_s256` to `True` to include a `x5t#S256` parameter (hashed with SHA256)
-
-        Args:
-            cert: a `cryptography` `Certificate` instance
-            include_x5t: if `True`, include a `x5t` parameter
-            include_x5t_s256: if `True`, include a `x5t#256` parameter
-
-        Returns:
-            a `Jwk` instance initialized with the Certificate public key
-
-        """
-        extra = {}
-        if include_x5t:
-            extra["x5t"] = BinaPy(cert.fingerprint(hashes.SHA1())).to("b64u").ascii()  # noqa: S303
-        if include_x5t_s256:
-            extra["x5t#S256"] = BinaPy(cert.fingerprint(hashes.SHA256())).to("b64u").ascii()
-        return cls.from_cryptography_key(cert.public_key(), **extra)
-
-    @classmethod
-    def from_x509_pem(cls, x509_pem: str | bytes, *, include_x5t: bool = False, include_x5t_s256: bool = False) -> Self:
-        """Read the public key from a X509 certificate, PEM formatted."""
-        if isinstance(x509_pem, str):
-            x509_pem = x509_pem.encode()
-
-        cert = x509.load_pem_x509_certificate(x509_pem)
-        return cls.from_x509_cert(cert, include_x5t=include_x5t, include_x5t_s256=include_x5t_s256)
-
-    @classmethod
-    def from_x509_der(cls, x509_der: bytes, *, include_x5t: bool = False, include_x5t_s256: bool = False) -> Self:
-        """Read the public key from a X509 certificate, DER formatted."""
-        cert = x509.load_der_x509_certificate(x509_der)
-        return cls.from_x509_cert(cert, include_x5t=include_x5t, include_x5t_s256=include_x5t_s256)
-
-    @classmethod
-    @deprecated("Use from_x509_pem() instead")
-    def from_x509(cls, x509_pem: str | bytes) -> Self:
-        """Deprecated.
-
-        Use Jwk.from_x509_pem() instead.
-
-        """
-        return cls.from_x509_pem(x509_pem)
-
-    @classmethod
-    def from_pkcs12(cls, p12: bytes, password: bytes | str | None) -> Self:
-        """Read a private key from a PKCS12 data, password-protected.
-
-        PKCS12 typically contain a private key and one or more associated certificates.
-        This will only read a single private key and return the matching `Jwk`.
-        PKCS12 files are binary, and usually have a `.p12` or `.pfx` extension.
-
-        PKCS12 files are typically protected with a password, which you must provide
-        as parameter to this method. If you provide a password as a `str`, it will be
-        encoded with UTF-8 before being used for decryption, just like OpenSSL>1.1.0
-        expects. If your PKCS12 file and password were generated with OpenSSL<=1.1.0,
-        you must provide the password as `bytes`, encoded with either 'ASCII' or 'ISO8859-1'
-
-        See:
-            https://www.openssl.org/docs/man3.0/man7/passphrase-encoding.html#:~:text=PKCS#12
-
-        Args:
-            p12: the raw PKCS12 binary data
-            password: the decryption password, if any.
-
-        Returns:
-            A `Jwk` instance with the private key read from the PKCS12 data
-
-        """
-        if isinstance(password, str):
-            password = password.encode("UTF-8")
-        key, _, _ = pkcs12.load_key_and_certificates(p12, password)
-        return cls.from_cryptography_key(key)
-
-    @classmethod
     def generate(cls, *, alg: str | None = None, kty: str | None = None, **kwargs: Any) -> Jwk:
         """Generate a Private Key and return it as a `Jwk` instance.
 
@@ -1418,36 +1156,3 @@ class Jwk(BaseJsonDict):
         """Compare JWK keys, ignoring optional/informational fields."""
         other = to_jwk(other)
         return super(Jwk, self.minimize()).__eq__(other.minimize())
-
-
-def to_jwk(
-    key: Any,
-    *,
-    kty: str | None = None,
-    is_private: bool | None = None,
-    is_symmetric: bool | None = None,
-) -> Jwk:
-    """Convert any supported kind of key to a `Jwk`.
-
-    This optionally checks if that key is private or symmetric.
-
-    The key can be any type supported by Jwk:
-    - a `cryptography` key instance
-    - a bytes, to initialize a symmetric key
-    - a JWK, as a dict or as a JSON formatted string
-    - an existing Jwk instance
-    If the supplied param is already a Jwk, it is left untouched.
-
-    Args:
-        key: the key material
-        kty: the expected key type
-        is_private: if `True`, check if the key is private, if `False`, check if it is public, if `None`, do nothing
-        is_symmetric: if `True`, check if the key is symmetric, if `False`, check if it is asymmetric,
-            if `None`, do nothing
-
-    Returns:
-        a Jwk key
-
-    """
-    jwk = key if isinstance(key, Jwk) else Jwk(key)
-    return jwk.check(kty=kty, is_private=is_private, is_symmetric=is_symmetric)

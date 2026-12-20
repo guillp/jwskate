@@ -4,10 +4,9 @@ from __future__ import annotations
 
 from collections import UserDict
 from functools import cached_property
-from typing import Any
+from typing import Any, Self
 
 from binapy import BinaPy
-from typing_extensions import Self
 
 from jwskate.exceptions import JwskateError
 

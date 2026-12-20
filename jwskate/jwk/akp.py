@@ -21,7 +21,9 @@ from jwskate import KeyTypes
 from jwskate.jwa import MLDSA44, MLDSA65, MLDSA87, BaseSignatureAlg
 
 from .alg import UnsupportedAlg
-from .base import InvalidJwk, Jwk, JwkParameter
+from .base import Jwk
+from .exceptions import InvalidJwk
+from .parameters import JwkParameter
 
 if TYPE_CHECKING:
     from collections.abc import Mapping

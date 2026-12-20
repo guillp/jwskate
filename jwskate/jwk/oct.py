@@ -31,7 +31,8 @@ from jwskate.jwa import (
     DirectKeyUse,
 )
 
-from .base import Jwk, JwkParameter
+from .base import Jwk
+from .parameters import JwkParameter
 
 
 class SymmetricJwk(Jwk):

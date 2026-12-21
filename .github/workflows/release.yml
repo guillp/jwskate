@@ -1,6 +1,6 @@
 # Create the GitHub release and publish the package when a 'v*.*.*' tag is pushed
 
-name: release & publish workflow
+name: Release & Publish
 
 # Controls when the action will run.
 on:

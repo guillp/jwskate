@@ -49,11 +49,11 @@ class InvalidClaim(ClaimError):
 class Jwt(BaseCompactToken):
     """Represents a JSON Web Token."""
 
-    SIGNED_DOT_COUNT = 2
-    """Number of dots in a signed JWT compact serialization."""
+    SIGNED_PART_COUNT = 3
+    """Number of parts in a signed JWT compact serialization, separated by dots."""
 
-    ENCRYPTED_DOT_COUNT = 4
-    """Number of dots in an encrypted JWT compact serialization."""
+    ENCRYPTED_PART_COUNT = 5
+    """Number of parts in an encrypted JWT compact serialization, separated by dots."""
 
     def __new__(cls, value: bytes | str, *, max_size: int = 16 * 1024) -> SignedJwt | JweCompact | Jwt:  # type: ignore[misc]
         """Allow parsing both Signed and Encrypted JWTs.
@@ -70,11 +70,12 @@ class Jwt(BaseCompactToken):
             value = value.encode("ascii")
 
         if cls == Jwt:
-            if value.count(b".") == cls.SIGNED_DOT_COUNT:
+            part_count = value.count(b".") + 1
+            if part_count == cls.SIGNED_PART_COUNT:
                 from .signed import SignedJwt  # noqa: PLC0415
 
                 return super().__new__(SignedJwt)
-            if value.count(b".") == cls.ENCRYPTED_DOT_COUNT:
+            if part_count == cls.ENCRYPTED_PART_COUNT:
                 from jwskate.jwe import JweCompact  # noqa: PLC0415
 
                 return JweCompact(value, max_size=max_size)

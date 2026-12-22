@@ -17,9 +17,6 @@ if TYPE_CHECKING:
 
     from jwskate import SignedJwt  # pragma: no cover
 
-_SIGNED_JWT_DOT_COUNT = 2
-_ENCRYPTED_JWT_DOT_COUNT = 4
-
 
 class InvalidJwt(JwskateError, ValueError):
     """Raised when an invalid Jwt is parsed."""
@@ -52,6 +49,12 @@ class InvalidClaim(ClaimError):
 class Jwt(BaseCompactToken):
     """Represents a JSON Web Token."""
 
+    SIGNED_DOT_COUNT = 2
+    """Number of dots in a signed JWT compact serialization."""
+
+    ENCRYPTED_DOT_COUNT = 4
+    """Number of dots in an encrypted JWT compact serialization."""
+
     def __new__(cls, value: bytes | str, *, max_size: int = 16 * 1024) -> SignedJwt | JweCompact | Jwt:  # type: ignore[misc]
         """Allow parsing both Signed and Encrypted JWTs.
 
@@ -67,11 +70,11 @@ class Jwt(BaseCompactToken):
             value = value.encode("ascii")
 
         if cls == Jwt:
-            if value.count(b".") == _SIGNED_JWT_DOT_COUNT:
+            if value.count(b".") == cls.SIGNED_DOT_COUNT:
                 from .signed import SignedJwt  # noqa: PLC0415
 
                 return super().__new__(SignedJwt)
-            if value.count(b".") == _ENCRYPTED_JWT_DOT_COUNT:
+            if value.count(b".") == cls.ENCRYPTED_DOT_COUNT:
                 from jwskate.jwe import JweCompact  # noqa: PLC0415
 
                 return JweCompact(value, max_size=max_size)

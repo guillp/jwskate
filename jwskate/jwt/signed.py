@@ -19,8 +19,6 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
     from types import EllipsisType
 
-_SIGNED_JWT_PART_COUNT = 3
-
 
 class ExpiredJwt(ClaimError):
     """Raised when trying to validate an expired JWT token."""
@@ -46,11 +44,14 @@ class SignedJwt(Jwt):
 
     """
 
+    PART_COUNT = 3
+    """Number of parts in a signed JWT compact serialization, separated by dots."""
+
     def __init__(self, value: bytes | str, *, max_size: int = 16 * 1024) -> None:
         super().__init__(value, max_size=max_size)
 
         parts = BinaPy(self.value).split(b".")
-        if len(parts) != _SIGNED_JWT_PART_COUNT:
+        if len(parts) != self.PART_COUNT:
             msg = "A JWT must contain a header, a payload and a signature, separated by dots"
             raise InvalidJwt(
                 msg,

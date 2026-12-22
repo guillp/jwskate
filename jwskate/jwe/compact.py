@@ -24,9 +24,6 @@ if TYPE_CHECKING:
 
     from jwskate.jwt import SignedJwt
 
-_COMPACT_JWE_PART_COUNT = 5
-_MIN_RECOMMENDED_P2C = 1000
-
 
 class InvalidJwe(JwskateError):
     """Raised when an invalid JWE token is parsed."""
@@ -46,15 +43,21 @@ class JweCompact(BaseCompactToken):
 
     """
 
+    PART_COUNT = 5
+    """Number of parts in a compact JWE token, separated by dots."""
+
     MAX_P2C = 10_000_000
     """Maximum accepted PBES2 iteration count, as protection against denial-of-service
     with tokens using an unreasonable 'p2c' header."""
+
+    MIN_RECOMMENDED_P2C = 1000
+    """Minimum recommended PBES2 iteration count."""
 
     def __init__(self, value: bytes | str, max_size: int = 16 * 1024) -> None:
         super().__init__(value, max_size=max_size)
 
         parts = BinaPy(self.value).split(b".")
-        if len(parts) != _COMPACT_JWE_PART_COUNT:
+        if len(parts) != self.PART_COUNT:
             msg = """a JWE must contain:
     - a header,
     - an encrypted key (CEK),
@@ -344,7 +347,7 @@ There must be 4 dots in total."""
         if count < 1:
             msg = "PBES2 iteration count must be a positive integer, with a minimum recommended value of 1000."
             raise ValueError(msg)
-        if count < _MIN_RECOMMENDED_P2C:
+        if count < cls.MIN_RECOMMENDED_P2C:
             warnings.warn("PBES2 iteration count should be > 1000.", stacklevel=2)
         if count > cls.MAX_P2C:
             msg = (

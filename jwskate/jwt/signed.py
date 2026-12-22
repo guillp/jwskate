@@ -44,11 +44,14 @@ class SignedJwt(Jwt):
 
     """
 
+    PART_COUNT = 3
+    """Number of parts in a signed JWT compact serialization, separated by dots."""
+
     def __init__(self, value: bytes | str, *, max_size: int = 16 * 1024) -> None:
         super().__init__(value, max_size=max_size)
 
         parts = BinaPy(self.value).split(b".")
-        if len(parts) != 3:  # noqa: PLR2004
+        if len(parts) != self.PART_COUNT:
             msg = "A JWT must contain a header, a payload and a signature, separated by dots"
             raise InvalidJwt(
                 msg,

@@ -21,7 +21,7 @@ import warnings
 from collections.abc import Iterable, Mapping
 from contextlib import suppress
 from copy import copy
-from typing import TYPE_CHECKING, Any, ClassVar, Self, SupportsBytes
+from typing import TYPE_CHECKING, Any, ClassVar, Self, SupportsBytes, cast
 
 from binapy import BinaPy
 from cryptography.hazmat.primitives.asymmetric import ec, x448, x25519
@@ -88,7 +88,7 @@ class Jwk(JwkSerializationMixin, BaseJsonDict):
 
     """
 
-    __hash__ = None  # type: ignore[assignment]  # JWKs are mutable mappings, hence unhashable
+    __hash__: Any = None  # JWKs are mutable mappings, hence unhashable
 
     @classmethod
     def generate_for_alg(cls, alg: str, **kwargs: Any) -> Jwk:
@@ -182,7 +182,7 @@ class Jwk(JwkSerializationMixin, BaseJsonDict):
 
                 for jwk_class in Jwk.__subclasses__():
                     if kty == jwk_class.KEY_TYPE:
-                        return super().__new__(jwk_class)  # type: ignore[return-value]
+                        return cast("Self", super().__new__(jwk_class))
 
                 msg = "Unsupported Key Type"
                 raise InvalidJwk(msg, kty)

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
-from typing import TYPE_CHECKING, Generic, Self, SupportsBytes, TypeVar
+from typing import TYPE_CHECKING, Any, Generic, Self, SupportsBytes, TypeGuard, TypeVar, cast
 
 from binapy import BinaPy
 from typing_extensions import override
@@ -55,7 +55,8 @@ class BaseAlg:
     @classmethod
     def with_random_key(cls) -> Self:
         """Initialize an instance of this alg with a randomly-generated key."""
-        return cls(cls.generate_key())  # type: ignore[call-arg, attr-defined]
+        alg_class = cast("Any", cls)
+        return cast("Self", alg_class(alg_class.generate_key()))
 
 
 class BaseSymmetricAlg(BaseAlg):
@@ -111,6 +112,12 @@ class BaseSymmetricAlg(BaseAlg):
 
 Kpriv = TypeVar("Kpriv")
 Kpub = TypeVar("Kpub")
+K = TypeVar("K")
+
+
+def _is_key_type(key: object, key_class: type[K] | tuple[type[K], ...]) -> TypeGuard[K]:
+    """Return whether a key is an instance of the given key class."""
+    return isinstance(key, key_class)
 
 
 class BaseAsymmetricAlg(BaseAlg, Generic[Kpriv, Kpub]):
@@ -159,7 +166,7 @@ class BaseAsymmetricAlg(BaseAlg, Generic[Kpriv, Kpub]):
             PrivateKeyRequired: if the configured key is not private
 
         """
-        if not isinstance(self.key, self.private_key_class):
+        if not _is_key_type(self.key, self.private_key_class):
             raise PrivateKeyRequired
         yield self.key
 
@@ -174,14 +181,14 @@ class BaseAsymmetricAlg(BaseAlg, Generic[Kpriv, Kpub]):
             PublicKeyRequired: if the configured key is private
 
         """
-        if not isinstance(self.key, self.public_key_class):
+        if not _is_key_type(self.key, self.public_key_class):
             raise PublicKeyRequired
         yield self.key
 
     def public_key(self) -> Kpub:
         """Return the public key matching the private key."""
         if hasattr(self.key, "public_key"):
-            return self.key.public_key()  # type: ignore[no-any-return]
+            return cast("Kpub", self.key.public_key())
         raise NotImplementedError
 
     def public_alg(self) -> Self:

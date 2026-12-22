@@ -67,7 +67,7 @@ class BaseCompactToken:
 
     """
 
-    __hash__ = None  # type: ignore[assignment]  # tokens are mutable, hence unhashable
+    __hash__: Any = None  # tokens are mutable, hence unhashable
 
     def __init__(self, value: bytes | str, *, max_size: int = 16 * 1024) -> None:
         if isinstance(value, str):

@@ -5,7 +5,7 @@ It includes import/export methods for PEM, DER, X509 and PKCS12 formats.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Self
+from typing import TYPE_CHECKING, Any, Self, cast
 
 from binapy import BinaPy
 from cryptography import x509
@@ -95,18 +95,24 @@ class JwkSerializationMixin:
         if self.is_private:
             encryption: serialization.KeySerializationEncryption
             encryption = serialization.BestAvailableEncryption(password) if password else serialization.NoEncryption()
-            return self.cryptography_key.private_bytes(  # type: ignore[no-any-return]
-                serialization.Encoding.PEM,
-                serialization.PrivateFormat.PKCS8,
-                encryption,
+            return cast(
+                "bytes",
+                self.cryptography_key.private_bytes(
+                    serialization.Encoding.PEM,
+                    serialization.PrivateFormat.PKCS8,
+                    encryption,
+                ),
             ).decode()
 
         if password:
             msg = "Public keys cannot be encrypted when serialized."
             raise ValueError(msg)
-        return self.cryptography_key.public_bytes(  # type: ignore[no-any-return]
-            serialization.Encoding.PEM,
-            serialization.PublicFormat.SubjectPublicKeyInfo,
+        return cast(
+            "bytes",
+            self.cryptography_key.public_bytes(
+                serialization.Encoding.PEM,
+                serialization.PublicFormat.SubjectPublicKeyInfo,
+            ),
         ).decode()
 
     @classmethod

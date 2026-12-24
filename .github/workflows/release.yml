@@ -43,6 +43,7 @@ jobs:
     permissions:
       id-token: write # required for trusted publishing to PyPI
       contents: write # required to create the GitHub release
+      pages: write # required to configure the GitHub Pages site
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
@@ -74,12 +75,13 @@ jobs:
       - name: Build documentation
         run: uv run mkdocs build --strict
 
-      - name: Publish documentation
-        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4
-        if: github.ref == 'refs/heads/main'
+      - name: Setup Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          personal_token: ${{ secrets.PERSONAL_TOKEN }}
-          publish_dir: ./site
+          path: ./site
 
       - name: Build wheels and source tarball
         run: uv build
@@ -93,3 +95,19 @@ jobs:
       - name: Publish on PyPI
         if: startsWith(github.ref, 'refs/tags/')
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
+
+  docs:
+    name: Deploy documentation
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

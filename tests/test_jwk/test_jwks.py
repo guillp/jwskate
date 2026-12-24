@@ -110,6 +110,36 @@ def test_empty_jwkset() -> None:
         jwks.get_jwk_by_kid("foo")
 
 
+def test_jwkset_rejects_duplicate_kid_without_mutating_the_set() -> None:
+    key1 = Jwk.generate(alg="ES256", kid="shared")
+    key2 = Jwk.generate(alg="ES256", kid="shared")
+    jwks = JwkSet(keys=[key1])
+
+    with pytest.raises(ValueError, match="Key ID 'shared' already exists"):
+        jwks.add_jwk(key2)
+
+    assert len(jwks) == 1
+    assert jwks.get_jwk_by_kid("shared") == key1
+
+
+def test_jwkset_rejects_duplicate_kid_during_initialization() -> None:
+    key1 = Jwk.generate(alg="ES256", kid="shared")
+    key2 = Jwk.generate(alg="ES256", kid="shared")
+
+    with pytest.raises(ValueError, match="Key ID 'shared' already exists"):
+        JwkSet(keys=[key1, key2])
+
+
+def test_jwkset_allows_duplicate_kid_when_explicitly_requested() -> None:
+    key1 = Jwk.generate(alg="ES256", kid="shared")
+    key2 = Jwk.generate(alg="ES256", kid="shared")
+    jwks = JwkSet(keys=[key1])
+
+    assert jwks.add_jwk(key2, allow_duplicate_kid=True) == "shared"
+    assert len(jwks) == 2
+    assert jwks.get_jwk_by_kid("shared") == key1
+
+
 def test_public_jwkset() -> None:
     jwks = JwkSet(
         {

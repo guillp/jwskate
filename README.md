@@ -505,6 +505,28 @@ Unfortunately, `UserDict` is not natively serializable with the default JSON dum
 use `Jwk.to_json()` / `JwkSet.to_json()` to get a JSON-serialized string, or `Jwk.to_dict()` / `JwkSet.to_dict()` to get
 a standard `dict`, that is serializable by the standard `json` module.
 
+### Remote JWKS
+
+`RemoteJwkSet` lazily fetches a JWKS document and caches it for a configurable TTL. It can be passed directly to
+`JwtVerifier`; an unknown key ID triggers one refresh so key rotation does not require restarting the application.
+
+```python
+from jwskate import JwtVerifier, RemoteJwkSet
+
+keys = RemoteJwkSet("https://myissuer.local/jwks", cache_ttl=3600)
+verifier = JwtVerifier(
+    keys,
+    issuer="https://myissuer.local",
+    audience="myapp",
+    alg="ES256",
+)
+verifier.verify(token)
+```
+
+HTTPS is required by default. Plain HTTP is available for loopback URLs, or for other hosts only when
+`allow_insecure_http=True` is explicitly set. Fetch timeouts, response size limits, retries, and backoff are
+configurable on `RemoteJwkSet`.
+
 ### JWA Wrappers
 
 You can use `cryptography` to do the cryptographic operations that are described in

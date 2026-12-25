@@ -24,6 +24,8 @@ if TYPE_CHECKING:
 
     from jwskate.jwt import SignedJwt
 
+    from .json import JweJsonFlat, JweJsonGeneral
+
 
 class InvalidJwe(JwskateError):
     """Raised when an invalid JWE token is parsed."""
@@ -292,6 +294,43 @@ There must be 4 dots in total."""
 
         raw = self.decrypt(key, alg=alg, algs=algs)
         return SignedJwt(raw, max_size=max_size)
+
+    def flat_json(self, unprotected_header: Mapping[str, Any] | None = None) -> JweJsonFlat:
+        """Create a JWE in JSON flat format based on this compact JWE.
+
+        Args:
+            unprotected_header: optional per-recipient unprotected header to include
+
+        Returns:
+            the resulting token
+
+        """
+        from .json import JweJsonFlat  # noqa: PLC0415
+
+        protected, encrypted_key, iv, ciphertext, tag = self.value.split(b".")
+        content: dict[str, Any] = {
+            "protected": protected.decode("ascii"),
+            "iv": iv.decode("ascii"),
+            "ciphertext": ciphertext.decode("ascii"),
+            "tag": tag.decode("ascii"),
+        }
+        if encrypted_key:
+            content["encrypted_key"] = encrypted_key.decode("ascii")
+        if unprotected_header is not None:
+            content["header"] = dict(unprotected_header)
+        return JweJsonFlat(content)
+
+    def general_json(self, unprotected_header: Mapping[str, Any] | None = None) -> JweJsonGeneral:
+        """Create a JWE in JSON general format based on this compact JWE.
+
+        Args:
+            unprotected_header: optional per-recipient unprotected header to include
+
+        Returns:
+            the resulting token
+
+        """
+        return self.flat_json(unprotected_header).generalize()
 
     @classmethod
     def encrypt_with_password(

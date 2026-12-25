@@ -8,5 +8,6 @@
 from __future__ import annotations
 
 from .compact import InvalidJwe, JweCompact
+from .json import JweJsonFlat, JweJsonGeneral
 
-__all__ = ["InvalidJwe", "JweCompact"]
+__all__ = ["InvalidJwe", "JweCompact", "JweJsonFlat", "JweJsonGeneral"]

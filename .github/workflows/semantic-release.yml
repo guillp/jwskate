@@ -9,8 +9,7 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: write # required to push the release commit and tag
+permissions: {}
 
 concurrency:
   group: semantic-release
@@ -20,6 +19,9 @@ jobs:
   semantic-release:
     name: Semantic Release
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # required to push the release commit and tag
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -27,7 +29,7 @@ jobs:
           fetch-depth: 0 # full history needed for commit analysis and tag detection
 
       - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
 
@@ -40,6 +42,7 @@ jobs:
 
       - name: Update AUTHORS.md from git contributors
         run: |
+          set -o pipefail
           {
             echo "# Credits"
             echo ""

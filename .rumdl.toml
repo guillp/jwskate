@@ -1,0 +1,93 @@
+# Configuration for rumdl, the Markdown linter/formatter.
+# Aligned strict config — same rules across all repos.
+# See https://rumdl.dev/rules/ for the full rule reference.
+
+[global]
+# All repos use MkDocs for documentation.
+flavor = "mkdocs"
+# Enable opt-in rules that enforce correctness (not style preferences).
+extend-enable = [
+  "MD060",  # Table formatting
+  "MD074",  # MkDocs nav validation (requires flavor = "mkdocs")
+  "MD083",  # Detect mojibake (encoding issues)
+  "MD084",  # Invisible characters
+  "MD087",  # Unused disable comments
+  "MD095",  # Link confusables (homograph attack prevention)
+  "MD098",  # Blanket disable prevention (require named rules)
+]
+
+[MD013]
+# Match the project's Python line-length (ruff).
+line-length = 120
+reflow = true
+reflow-mode = "semantic-line-breaks"
+# Code blocks are formatted by ruff/shfmt via code-block-tools,
+# not by MD013 line-length checks.
+code-blocks = false
+# Tables are formatted by MD060.
+tables = false
+
+[MD046]
+# Enforce fenced code blocks (```) over indented code blocks.
+style = "fenced"
+
+[MD048]
+# Enforce backtick fences (```) over tilde fences (~~~).
+style = "backtick"
+
+[MD007]
+# Consistent 4-space list indentation (fixed, not text-aligned).
+# MkDocs/Python-Markdown requires 4-space indentation for nested lists.
+style = "fixed"
+indent = 4
+
+[MD077]
+# Require every continuation line to align to its item's content column.
+# Flags tight lazy continuation that the default "any" style accepts.
+style = "aligned"
+
+[MD060]
+# Align table columns visually for readability.
+style = "aligned"
+
+[MD014]
+# Disabled: `$ ` prompt detection in console blocks is a false positive.
+# Console blocks intentionally use `$ ` to show terminal commands.
+enabled = false
+
+[MD033]
+# Allow common HTML elements used in documentation.
+allowed-elements = ["br", "details", "summary", "kbd", "sub", "sup"]
+
+[code-block-tools]
+enabled = true
+# Fail if a tool binary is missing, so a missing tool never looks like a clean run.
+on-missing-tool-binary = "fail"
+# Strict: fail on code blocks with unconfigured languages.
+on-missing-language-definition = "fail"
+
+[code-block-tools.languages]
+# Python code blocks are formatted with ruff.
+python = { format = ["ruff:format"] }
+# Shell code blocks are formatted with shfmt.
+# URLs containing placeholders (e.g. <your_username>) must be quoted
+# to prevent shfmt from misinterpreting < and > as redirection.
+shell = { format = ["shfmt"] }
+# Console blocks contain shell commands with `$ ` prompt prefixes,
+# which are not valid shell script and cannot be formatted.
+console = { enabled = false }
+# Plain text blocks have nothing to format.
+text = { enabled = false }
+
+[per-file-ignores]
+# MkDocs template files don't start with a markdown heading.
+"docs/api.md" = ["MD041"]
+"docs/index.md" = ["MD041"]
+"docs/authors.md" = ["MD041"]
+"docs/history.md" = ["MD041"]
+"docs/contributing.md" = ["MD041"]
+# Recipes and usage documents have multiple independent sections, each with its own H1.
+"docs/recipes.md" = ["MD025", "MD041"]
+"docs/usage.md" = ["MD025"]
+# Issue template starts with a list, not a heading.
+".github/ISSUE_TEMPLATE.md" = ["MD041"]

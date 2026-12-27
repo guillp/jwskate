@@ -38,6 +38,17 @@ hooks = [
 ]
 
 [[repos]]
+repo = "https://github.com/rvben/rumdl-pre-commit"
+rev = "c3baf6bc5df5077455e9d9fc82f185a8c3b54fd7"  # frozen: v0.4.4
+hooks = [
+  {
+    id = "rumdl",
+    args = ["--fix"],
+    additional_dependencies = ["ruff==0.17.7", "shfmt-py"]
+  }
+]
+
+[[repos]]
 repo = "https://github.com/pre-commit/mirrors-mypy"
 rev = "ad26ebfa797fcb9b8f83275937c1c1d6e126719c"  # frozen: v2.4.1
 hooks = [

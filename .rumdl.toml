@@ -35,6 +35,16 @@ style = "fenced"
 # Enforce backtick fences (```) over tilde fences (~~~).
 style = "backtick"
 
+[MD007]
+# Consistent 4-space list indentation (fixed, not text-aligned).
+# MkDocs/Python-Markdown requires 4-space indentation for nested lists.
+style = "fixed"
+indent = 4
+
+[MD060]
+# Align table columns visually for readability.
+style = "aligned"
+
 [MD014]
 # Disabled: `$ ` prompt detection in console blocks is a false positive.
 # Console blocks intentionally use `$ ` to show terminal commands.

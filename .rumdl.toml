@@ -1,0 +1,10 @@
+# Configuration for rumdl, the Markdown linter/formatter.
+# See https://rumdl.dev/code-block-tools/ for code-block-tools documentation.
+
+[code-block-tools]
+enabled = true
+# Fail if ruff is not available, so a missing tool never looks like a clean run.
+on-missing-tool-binary = "fail"
+
+[code-block-tools.languages]
+python = { format = ["ruff:format"] }

@@ -3,8 +3,15 @@
 
 [code-block-tools]
 enabled = true
-# Fail if ruff is not available, so a missing tool never looks like a clean run.
+# Fail if a tool binary is missing, so a missing tool never looks like a clean run.
 on-missing-tool-binary = "fail"
 
 [code-block-tools.languages]
+# Python code blocks are formatted with ruff.
 python = { format = ["ruff:format"] }
+# Shell blocks may contain documentation placeholders that formatters
+# would misinterpret. Disabled for safety.
+shell = { enabled = false }
+# Console blocks contain shell commands with `$ ` prompt prefixes,
+# which are not valid shell script and cannot be formatted.
+console = { enabled = false }

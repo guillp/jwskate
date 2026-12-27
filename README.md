@@ -558,9 +558,9 @@ an improperly used public key, leaving your application exposed to exploitation 
 To specify which signature algorithms are accepted, each signature verification method accepts, in order of preference:
 
 - an `alg` parameter which contains the expected algorithm,
-  or an `algs` parameter which contains a list of acceptable algorithms
+    or an `algs` parameter which contains a list of acceptable algorithms
 - the `alg` parameter from the signature verification `Jwk`, if present.
-  This `alg` is the algorithm intended for use with that key.
+    This `alg` is the algorithm intended for use with that key.
 
 Note that you cannot use `alg` and `algs` at the same time.
 If your `Jwk` contains an `alg` parameter, and you provide an `alg` or `algs` which does not match that value,

@@ -715,10 +715,10 @@ Claims can be accessed either:
 - with the `claims` attribute, which is a dict of the parsed JSON content
 - with subscription: `jwt['attribute']` does a key lookup inside the `claims` dict, just like `jwt.claims['attribute']`
 - with attribute access: `jwt.attribute` does the same as `jwt.claims['attribute']`.
-  Note that attribute names containing special characters are not accessible this way due to Python syntax
-  for attribute names.
+    Note that attribute names containing special characters are not accessible this way due to Python syntax
+    for attribute names.
 - for standardised attributes, with a dedicated special attribute, which will parse and validate the attribute value.
-  Example: `jwt.expires_at` returns a `datetime` initialised from the `exp` claim.
+    Example: `jwt.expires_at` returns a `datetime` initialised from the `exp` claim.
 
 ```python
 from jwskate import Jwt

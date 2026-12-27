@@ -11,7 +11,6 @@
         separate_signature: true
         show_signature_annotations: true
 
-
 ::: jwskate.jwt
     options:
         docstring_style: google
@@ -24,7 +23,6 @@
         show_submodules: false
         separate_signature: true
         show_signature_annotations: true
-
 
 ::: jwskate.jws
     options:
@@ -39,7 +37,6 @@
         separate_signature: true
         show_signature_annotations: true
 
-
 ::: jwskate.jwe
     options:
         docstring_style: google
@@ -52,7 +49,6 @@
         show_submodules: false
         separate_signature: true
         show_signature_annotations: true
-
 
 ::: jwskate.jwa
     options:

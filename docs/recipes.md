@@ -271,8 +271,8 @@ print(jwt)
 # Signing a "proper" JWT
 
 To have jwskate help you with the "standardized" claims such as `iat`, `exp`, `iss`, use a `JwtSigner`.
-You pre-configure it with an issuer, a signing key and alg, and a default lifetime. You can then use it to sign
-your claims:
+You pre-configure it with an issuer, a signing key and alg, and a default lifetime.
+You can then use it to sign your claims:
 
 ```python
 from jwskate import JwtSigner, Jwk
@@ -305,7 +305,9 @@ print(jwt.claims)
 
 # Signing and encrypting a nested JWT
 
-It is trivial to sign then encrypt a JWT. You just need a signing key, an encryption key, and the claims you need to sign. `jwskate` handles everything else for you!
+It is trivial to sign then encrypt a JWT.
+You just need a signing key, an encryption key, and the claims you need to sign.
+`jwskate` handles everything else for you!
 
 ```python
 from jwskate import Jwk, Jwt

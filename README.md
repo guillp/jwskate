@@ -11,18 +11,17 @@
 [![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
 
 A Pythonic implementation of the JOSE set of IETF specifications: [Json Web Signature][rfc7515], [Keys][rfc7517],
-[Algorithms][rfc7518], [Tokens][rfc7519] and [Encryption][rfc7516] (RFC7515 to 7519), hence the name **JWSKATE**, and
-their extensions [CFRG ECDH and Signatures in JOSE][rfc8037] (RFC8037), [JWK Thumbprints][rfc7638] (RFC7638), and
-[JWK Thumbprint URI][rfc9278] (RFC9278), [Fully-Specified Algorithms][rfc9864] (RFC9864),
-and [ML-DSA for JOSE and COSE][rfc9964] (RFC9964),
-with respect to [JWT Best Current Practices][rfc8725] (RFC8725).
+[Algorithms][rfc7518], [Tokens][rfc7519] and [Encryption][rfc7516] (RFC7515 to 7519), hence the name **JWSKATE**,
+and their extensions [CFRG ECDH and Signatures in JOSE][rfc8037] (RFC8037), [JWK Thumbprints][rfc7638] (RFC7638),
+and [JWK Thumbprint URI][rfc9278] (RFC9278), [Fully-Specified Algorithms][rfc9864] (RFC9864),
+and [ML-DSA for JOSE and COSE][rfc9964] (RFC9964), with respect to [JWT Best Current Practices][rfc8725] (RFC8725).
 
 - Free software: MIT
-- Repository: https://github.com/guillp/jwskate/
-- Documentation: https://guillp.github.io/jwskate/
+- Repository: <https://github.com/guillp/jwskate/>
+- Documentation: <https://guillp.github.io/jwskate/>
 
-Here is a quick usage example: generating a private RSA key, signing some data, then validating that signature with the
-matching public key:
+Here is a quick usage example: generating a private RSA key, signing some data,
+then validating that signature with the matching public key:
 
 ```python
 from jwskate import Jwk
@@ -52,20 +51,22 @@ print(rsa_private_jwk.with_usage_parameters())
 
 The result of this print will look like this (with the random parts abbreviated to `...` for display purposes only):
 
-```
-{'kty': 'RSA',
- 'n': '...',
- 'e': 'AQAB',
- 'd': '...',
- 'p': '...',
- 'q': '...',
- 'dp': '...',
- 'dq': '...',
- 'qi': '...',
- 'alg': 'RS256',
- 'kid': '...',
- 'use': 'sig',
- 'key_ops': ['sign']}
+```python
+{
+    "kty": "RSA",
+    "n": "...",
+    "e": "AQAB",
+    "d": "...",
+    "p": "...",
+    "q": "...",
+    "dp": "...",
+    "dq": "...",
+    "qi": "...",
+    "alg": "RS256",
+    "kid": "...",
+    "use": "sig",
+    "key_ops": ["sign"],
+}
 ```
 
 Now let's sign a JWT containing arbitrary claims, this time using an Elliptic Curve (`EC`) key:
@@ -122,7 +123,6 @@ assert jwt.verify_signature(private_jwk.public_jwk(), alg="ES256")
 For most applications, you will often sign with the same key and issuer, and with a pre-determined token lifetime.
 So you can create a `JwtSigner` object to simplify this for you:
 
-
 ```python
 from jwskate import Jwk, JwtSigner
 
@@ -139,19 +139,19 @@ jwt = signer.sign(  # so you only have to specify the variable claims when signi
 print(jwt.claims)
 ```
 
-The generated JWT will include the standardized claims (`iss`, `aud`, `sub`, `iat`, `exp` and `jti`), together with the
-`extra_claims` provided to `.sign()`:
+The generated JWT will include the standardized claims
+(`iss`, `aud`, `sub`, `iat`, `exp` and `jti`), together with the `extra_claims` provided to `.sign()`:
 
-```
+```python
 {
-  'custom_claim1': 'value1',
-  'custom_claim2': 'value2',
-  'iss': 'https://myissuer.com',
-  'aud': 'some_aud',
-  'sub': 'some_sub',
-  'iat': 1648823184,
-  'exp': 1648823244,
-  'jti': '3b400e27-c111-4013-84e0-714acd76bf3a'
+    "custom_claim1": "value1",
+    "custom_claim2": "value2",
+    "iss": "https://myissuer.com",
+    "aud": "some_aud",
+    "sub": "some_sub",
+    "iat": 1648823184,
+    "exp": 1648823244,
+    "jti": "3b400e27-c111-4013-84e0-714acd76bf3a",
 }
 ```
 
@@ -179,57 +179,56 @@ uv run python benchmarks/run.py --number 1000 --repeat 7 --warmup 100
 uv run python benchmarks/run.py --json
 ```
 
-Use `--case <name>` to select a case and repeat the option to select several. Keys and tokens are created once during
-setup and are excluded from the timings. The runner reports per-operation samples, so compare results from the same
-Python version, machine, and workload rather than treating microbenchmark numbers as universal constants.
+Use `--case <name>` to select a case and repeat the option to select several.
+Keys and tokens are created once during setup and are excluded from the timings.
+The runner reports per-operation samples, so compare results from the same Python version, machine,
+and workload rather than treating microbenchmark numbers as universal constants.
 
 ### Supported Token Types
 
-
-| Token Type                | Support                                                  |
-| ------------------------- | -------------------------------------------------------- |
+| Token Type                | Support                                               |
+| ------------------------- | ----------------------------------------------------- |
 | Json Web Signature (JWS)  | ☑ Compact<br/> ☑ JSON Flat <br/> ☑ JSON General <br/> |
 | Json Web Encryption (JWE) | ☑ Compact<br/> ☐ JSON Flat <br/> ☐ JSON General <br/> |
-| Json Web Tokens (JWT)     | ☑ Signed<br/> ☑ Signed and Encrypted                   |
+| Json Web Tokens (JWT)     | ☑ Signed<br/> ☑ Signed and Encrypted                  |
 
 ### Supported Signature algorithms
 
+| Signature Alg | Description                                    | Key Type | Reference                            | Note                    |
+| ------------- | ---------------------------------------------- | -------- | ------------------------------------ | ----------------------- |
+| `HS256`       | HMAC using SHA-256                             | `oct`    | [RFC7518, Section 3.2]               |                         |
+| `HS384`       | HMAC using SHA-384                             | `oct`    | [RFC7518, Section 3.2]               |                         |
+| `HS512`       | HMAC using SHA-512                             | `oct`    | [RFC7518, Section 3.2]               |                         |
+| `RS256`       | RSASSA-PKCS1-v1_5 using SHA-256                | `RSA`    | [RFC7518, Section 3.3]               |                         |
+| `RS384`       | RSASSA-PKCS1-v1_5 using SHA-384                | `RSA`    | [RFC7518, Section 3.3]               |                         |
+| `RS512`       | RSASSA-PKCS1-v1_5 using SHA-512                | `RSA`    | [RFC7518, Section 3.3]               |                         |
+| `PS256`       | RSASSA-PSS using SHA-256 and MGF1 with SHA-256 | `RSA`    | [RFC7518, Section 3.5]               |                         |
+| `PS384`       | RSASSA-PSS using SHA-384 and MGF1 with SHA-384 | `RSA`    | [RFC7518, Section 3.5]               |                         |
+| `PS512`       | RSASSA-PSS using SHA-512 and MGF1 with SHA-512 | `RSA`    | [RFC7518, Section 3.5]               |                         |
+| `ES256`       | ECDSA using P-256 and SHA-256                  | `EC`     | [RFC7518, Section 3.4]               |                         |
+| `ES384`       | ECDSA using P-384 and SHA-384                  | `EC`     | [RFC7518, Section 3.4]               |                         |
+| `ES512`       | ECDSA using P-521 and SHA-512                  | `EC`     | [RFC7518, Section 3.4]               |                         |
+| `ES256K`      | ECDSA using secp256k1 curve and SHA-256        | `EC`     | [RFC8812, Section 3.2]               |                         |
+| `EdDSA`       | EdDSA signature algorithms                     | `OKP`    | [RFC8037, Section 3.1]               | Deprecated by [RFC9864] |
+| `Ed25519`     | EdDSA using the Ed25519 parameter set          | `OKP`    | [RFC9864, Section 2.2]               | Fully-specified alg     |
+| `Ed448`       | EdDSA using the Ed448 parameter set            | `OKP`    | [RFC9864, Section 2.2]               | Fully-specified alg     |
+| `ML-DSA-44`   | ML-DSA-44 (FIPS 204, security level 2)         | `AKP`    | [RFC9964, Section 5]                 | Post-quantum            |
+| `ML-DSA-65`   | ML-DSA-65 (FIPS 204, security level 3)         | `AKP`    | [RFC9964, Section 5]                 | Post-quantum            |
+| `ML-DSA-87`   | ML-DSA-87 (FIPS 204, security level 5)         | `AKP`    | [RFC9964, Section 5]                 | Post-quantum            |
+| `HS1`         | HMAC using SHA-1                               | `oct`    | <https://www.w3.org/TR/WebCryptoAPI> | Validation Only         |
+| `RS1`         | RSASSA-PKCS1-v1_5 with SHA-1                   | `RSA`    | <https://www.w3.org/TR/WebCryptoAPI> | Validation Only         |
+| `none`        | No digital signature or MAC performed          |          | [RFC7518, Section 3.6]               | Not usable by mistake   |
 
-| Signature Alg   | Description                                      | Key Type | Reference                          | Note                           |
-|-----------------|--------------------------------------------------|----------| ---------------------------------- | ------------------------------ |
-| `HS256`         | HMAC using SHA-256                               | `oct`    | [RFC7518, Section 3.2]             |                                |
-| `HS384`         | HMAC using SHA-384                               | `oct`    | [RFC7518, Section 3.2]             |                                |
-| `HS512`         | HMAC using SHA-512                               | `oct`    | [RFC7518, Section 3.2]             |                                |
-| `RS256`         | RSASSA-PKCS1-v1_5 using SHA-256                  | `RSA`    | [RFC7518, Section 3.3]             |                                |
-| `RS384`         | RSASSA-PKCS1-v1_5 using SHA-384                  | `RSA`    | [RFC7518, Section 3.3]             |                                |
-| `RS512`         | RSASSA-PKCS1-v1_5 using SHA-512                  | `RSA`    | [RFC7518, Section 3.3]             |                                |
-| `PS256`         | RSASSA-PSS using SHA-256 and MGF1 with SHA-256   | `RSA`    | [RFC7518, Section 3.5]             |                                |
-| `PS384`         | RSASSA-PSS using SHA-384 and MGF1 with SHA-384   | `RSA`    | [RFC7518, Section 3.5]             |                                |
-| `PS512`         | RSASSA-PSS using SHA-512 and MGF1 with SHA-512   | `RSA`    | [RFC7518, Section 3.5]             |                                |
-| `ES256`         | ECDSA using P-256 and SHA-256                    | `EC`     | [RFC7518, Section 3.4]             |                                |
-| `ES384`         | ECDSA using P-384 and SHA-384                    | `EC`     | [RFC7518, Section 3.4]             |                                |
-| `ES512`         | ECDSA using P-521 and SHA-512                    | `EC`     | [RFC7518, Section 3.4]             |                                |
-| `ES256K`        | ECDSA using secp256k1 curve and SHA-256          | `EC`     | [RFC8812, Section 3.2]             |                                |
-| `EdDSA`         | EdDSA signature algorithms                       | `OKP`    | [RFC8037, Section 3.1]             | Deprecated by [RFC9864]        |
-| `Ed25519`       | EdDSA using the Ed25519 parameter set            | `OKP`    | [RFC9864, Section 2.2]             | Fully-specified alg            |
-| `Ed448`         | EdDSA using the Ed448 parameter set              | `OKP`    | [RFC9864, Section 2.2]             | Fully-specified alg            |
-| `ML-DSA-44`     | ML-DSA-44 (FIPS 204, security level 2)           | `AKP`    | [RFC9964, Section 5]               | Post-quantum                   |
-| `ML-DSA-65`     | ML-DSA-65 (FIPS 204, security level 3)           | `AKP`    | [RFC9964, Section 5]               | Post-quantum                   |
-| `ML-DSA-87`     | ML-DSA-87 (FIPS 204, security level 5)           | `AKP`    | [RFC9964, Section 5]               | Post-quantum                   |
-| `HS1`           | HMAC using SHA-1                                 | `oct`    | https://www.w3.org/TR/WebCryptoAPI | Validation Only                |
-| `RS1`           | RSASSA-PKCS1-v1_5 with SHA-1                     | `RSA`    | https://www.w3.org/TR/WebCryptoAPI | Validation Only                |
-| `none`          | No digital signature or MAC performed            |          | [RFC7518, Section 3.6]             | Not usable by mistake          |
-
-`ES256K` (uppercase `K`) is the secp256k1 algorithm name registered by RFC 8812 and IANA. `ES256k`
-(lowercase `k`) is also accepted by jwskate as a case-variant compatibility alias when selecting an
-EC JWK algorithm. Both names use the same secp256k1 and SHA-256 implementation, but they are distinct
-strings: use `ES256K` for new tokens and do not assume external JOSE implementations accept the alias.
+`ES256K` (uppercase `K`) is the secp256k1 algorithm name registered by RFC 8812 and IANA.
+`ES256k` (lowercase `k`) is also accepted by jwskate as a case-variant compatibility alias
+when selecting an EC JWK algorithm.
+Both names use the same secp256k1 and SHA-256 implementation, but they are distinct strings:
+use `ES256K` for new tokens and do not assume external JOSE implementations accept the alias.
 
 ### Supported Encryption algorithms
 
-
 | Encryption Alg  | Description                                                 | Reference                |
-|-----------------|-------------------------------------------------------------|--------------------------|
+| --------------- | ----------------------------------------------------------- | ------------------------ |
 | `A128CBC-HS256` | AES_128_CBC_HMAC_SHA_256 authenticated encryption algorithm | [RFC7518, Section 5.2.3] |
 | `A192CBC-HS384` | AES_192_CBC_HMAC_SHA_384 authenticated encryption algorithm | [RFC7518, Section 5.2.4] |
 | `A256CBC-HS512` | AES_256_CBC_HMAC_SHA_512 authenticated encryption algorithm | [RFC7518, Section 5.2.5] |
@@ -239,36 +238,32 @@ strings: use `ES256K` for new tokens and do not assume external JOSE implementat
 
 ### Supported Key Management algorithms
 
-
-| Key Management Alg | Description                                    | Key Type      | Reference                          | Note        |
-| ------------------ | ---------------------------------------------- |---------------| ---------------------------------- | ----------- |
-| `RSA1_5`             | RSAES-PKCS1-v1_5                               | `RSA`       | [RFC7518, Section 4.2]             | Unwrap Only |
-| `RSA-OAEP`           | RSAES OAEP using default parameters            | `RSA`       | [RFC7518, Section 4.3]             |             |
-| `RSA-OAEP-256`       | RSAES OAEP using SHA-256 and MGF1 with SHA-256 | `RSA`       | [RFC7518, Section 4.3]             |             |
-| `RSA-OAEP-384`       | RSA-OAEP using SHA-384 and MGF1 with SHA-384   | `RSA`       | https://www.w3.org/TR/WebCryptoAPI |             |
-| `RSA-OAEP-512`       | RSA-OAEP using SHA-512 and MGF1 with SHA-512   | `RSA`       | https://www.w3.org/TR/WebCryptoAPI |             |
-| `A128KW`             | AES Key Wrap using 128-bit key                 | `oct`       | [RFC7518, Section 4.4]             |             |
-| `A192KW`             | AES Key Wrap using 192-bit key                 | `oct`       | [RFC7518, Section 4.4]             |             |
-| `A256KW`             | AES Key Wrap using 256-bit key                 | `oct`       | [RFC7518, Section 4.4]             |             |
-| `A128GCMKW`          | Key wrapping with AES GCM using 128-bit key    | `oct`       | [RFC7518, Section 4.7]             |             |
-| `A192GCMKW`          | Key wrapping with AES GCM using 192-bit key    | `oct`       | [RFC7518, Section 4.7]             |             |
-| `A256GCMKW`          | Key wrapping with AES GCM using 256-bit key    | `oct`       | [RFC7518, Section 4.7]             |             |
-| `dir`                | Direct use of a shared symmetric key           | `oct`       | [RFC7518, Section 4.5]             |             |
-| `ECDH-ES`            | ECDH-ES using Concat KDF                       | `EC`        | [RFC7518, Section 4.6]             |             |
-| `ECDH-ES+A128KW`     | ECDH-ES using Concat KDF and "A128KW" wrapping | `EC`        | [RFC7518, Section 4.6]             |             |
-| `ECDH-ES+A192KW`     | ECDH-ES using Concat KDF and "A192KW" wrapping | `EC`        | [RFC7518, Section 4.6]             |             |
-| `ECDH-ES+A256KW`     | ECDH-ES using Concat KDF and "A256KW" wrapping | `EC`        | [RFC7518, Section 4.6]             |             |
-| `PBES2-HS256+A128KW` | PBES2 with HMAC SHA-256 and "A128KW" wrapping  | `password`  | [RFC7518, Section 4.8]             |             |
-| `PBES2-HS384+A192KW` | PBES2 with HMAC SHA-384 and "A192KW" wrapping  | `password`  | [RFC7518, Section 4.8]             |             |
-| `PBES2-HS512+A256KW` | PBES2 with HMAC SHA-512 and "A256KW" wrapping  | `password`  | [RFC7518, Section 4.8]             |             |
-
-
+| Key Management Alg   | Description                                    | Key Type   | Reference                            | Note        |
+| -------------------- | ---------------------------------------------- | ---------- | ------------------------------------ | ----------- |
+| `RSA1_5`             | RSAES-PKCS1-v1_5                               | `RSA`      | [RFC7518, Section 4.2]               | Unwrap Only |
+| `RSA-OAEP`           | RSAES OAEP using default parameters            | `RSA`      | [RFC7518, Section 4.3]               |             |
+| `RSA-OAEP-256`       | RSAES OAEP using SHA-256 and MGF1 with SHA-256 | `RSA`      | [RFC7518, Section 4.3]               |             |
+| `RSA-OAEP-384`       | RSA-OAEP using SHA-384 and MGF1 with SHA-384   | `RSA`      | <https://www.w3.org/TR/WebCryptoAPI> |             |
+| `RSA-OAEP-512`       | RSA-OAEP using SHA-512 and MGF1 with SHA-512   | `RSA`      | <https://www.w3.org/TR/WebCryptoAPI> |             |
+| `A128KW`             | AES Key Wrap using 128-bit key                 | `oct`      | [RFC7518, Section 4.4]               |             |
+| `A192KW`             | AES Key Wrap using 192-bit key                 | `oct`      | [RFC7518, Section 4.4]               |             |
+| `A256KW`             | AES Key Wrap using 256-bit key                 | `oct`      | [RFC7518, Section 4.4]               |             |
+| `A128GCMKW`          | Key wrapping with AES GCM using 128-bit key    | `oct`      | [RFC7518, Section 4.7]               |             |
+| `A192GCMKW`          | Key wrapping with AES GCM using 192-bit key    | `oct`      | [RFC7518, Section 4.7]               |             |
+| `A256GCMKW`          | Key wrapping with AES GCM using 256-bit key    | `oct`      | [RFC7518, Section 4.7]               |             |
+| `dir`                | Direct use of a shared symmetric key           | `oct`      | [RFC7518, Section 4.5]               |             |
+| `ECDH-ES`            | ECDH-ES using Concat KDF                       | `EC`       | [RFC7518, Section 4.6]               |             |
+| `ECDH-ES+A128KW`     | ECDH-ES using Concat KDF and "A128KW" wrapping | `EC`       | [RFC7518, Section 4.6]               |             |
+| `ECDH-ES+A192KW`     | ECDH-ES using Concat KDF and "A192KW" wrapping | `EC`       | [RFC7518, Section 4.6]               |             |
+| `ECDH-ES+A256KW`     | ECDH-ES using Concat KDF and "A256KW" wrapping | `EC`       | [RFC7518, Section 4.6]               |             |
+| `PBES2-HS256+A128KW` | PBES2 with HMAC SHA-256 and "A128KW" wrapping  | `password` | [RFC7518, Section 4.8]               |             |
+| `PBES2-HS384+A192KW` | PBES2 with HMAC SHA-384 and "A192KW" wrapping  | `password` | [RFC7518, Section 4.8]               |             |
+| `PBES2-HS512+A256KW` | PBES2 with HMAC SHA-512 and "A256KW" wrapping  | `password` | [RFC7518, Section 4.8]               |             |
 
 ### Supported Elliptic Curves
 
-
 | Curve       | Description                           | Key Type | Usage                 | Reference                  |
-|-------------|---------------------------------------|----------| --------------------- | -------------------------- |
+| ----------- | ------------------------------------- | -------- | --------------------- | -------------------------- |
 | `P-256`     | P-256 Curve                           | `EC`     | signature, encryption | [RFC7518, Section 6.2.1.1] |
 | `P-384`     | P-384 Curve                           | `EC`     | signature, encryption | [RFC7518, Section 6.2.1.1] |
 | `P-521`     | P-521 Curve                           | `EC`     | signature, encryption | [RFC7518, Section 6.2.1.1] |
@@ -280,25 +275,27 @@ strings: use `ES256K` for new tokens and do not assume external JOSE implementat
 
 ## Why a new lib?
 
-There are already multiple modules implementing JOSE and Json Web Crypto related specifications in Python. However, I
-have been dissatisfied by all of them so far, so I decided to come up with my own module.
+There are already multiple modules implementing JOSE and Json Web Crypto related specifications in Python.
+However, I have been dissatisfied by all of them so far, so I decided to come up with my own module.
 
 - [PyJWT](https://pyjwt.readthedocs.io)
 - [JWCrypto](https://jwcrypto.readthedocs.io/)
 - [Python-JOSE](https://python-jose.readthedocs.io/)
 - [AuthLib](https://docs.authlib.org/en/latest/jose/)
 
-Not to say that those are _bad_ libs (I actually use `jwcrypto` myself for `jwskate` unit tests), but they either don't
-support some important features, lack documentation, or more generally have APIs that don't feel easy-enough,
-Pythonic-enough to use. See [Design](#Design) below for some of the design decisions that lead to `jwskate`.
+Not to say that those are _bad_ libs
+(I actually use `jwcrypto` myself for `jwskate` unit tests),
+but they either don't support some important features, lack documentation,
+or more generally have APIs that don't feel easy-enough, Pythonic-enough to use.
+See [Design](#Design) below for some of the design decisions that lead to `jwskate`.
 
 ## Design
 
 ### Tokens are objects
 
-Since JSON Web Tokens (JWT) are more and more used, JWT generation and validation must be as easy to do as possible. The
-`Jwt` class wraps around a JWT value to allow easy access to its headers, claims and signature, and exposes methods to
-easily verify the signature.
+Since JSON Web Tokens (JWT) are more and more used, JWT generation and validation must be as easy to do as possible.
+The `Jwt` class wraps around a JWT value to allow easy access to its headers, claims and signature,
+and exposes methods to easily verify the signature.
 
 ```python
 from jwskate import Jwt
@@ -313,8 +310,9 @@ assert jwt.claims == {"sub": "1234567890", "name": "John Doe", "iat": 1516239022
 assert jwt.signature == b"I\xf9J\xc7\x04IH\xc7\x8a(]\x90O\x87\xf0\xa4\xc7\x89\x7f~\x8f:N\xb2%_\xdau\x0b,\xc3\x97"
 ```
 
-`Jwt` instances always represent a syntactically valid JWT. If you try to initialize one with a malformed value, you
-will get a `InvalidJwt` exception, with an helpful error message:
+`Jwt` instances always represent a syntactically valid JWT.
+If you try to initialize one with a malformed value, you will get a `InvalidJwt` exception,
+with an helpful error message:
 
 ```python
 jwt = Jwt(
@@ -323,8 +321,8 @@ jwt = Jwt(
 # jwskate.jwt.base.InvalidJwt: Invalid JWT header: it must be a Base64URL-encoded JSON object
 ```
 
-`Jwt` may be objects, but they are easy to serialize into their representation. Use either `str()` or `bytes()`
-depending on what type of value you need, or the `value` attribute:
+`Jwt` may be objects, but they are easy to serialize into their representation.
+Use either `str()` or `bytes()` depending on what type of value you need, or the `value` attribute:
 
 ```python
 jwt = Jwt(
@@ -342,12 +340,13 @@ The same is true for JWS and JWE tokens.
 ### Headers are auto-generated
 
 When signing a JWS, JWE or JWT, the headers `alg`, `kid` and `typ` are autogenerated by default:
+
 - `alg`: the signature or key-management alg
 - `kid`: if the signature or key-management key has a `kid`, this will automatically be included in the headers.
 - `typ`: will have value `"JWT"` by default.
 
-You may add your own custom headers using the `extra_headers` parameter, and/or set a custom `typ` header with the
-parameter of the same name:
+You may add your own custom headers using the `extra_headers` parameter,
+and/or set a custom `typ` header with the parameter of the same name:
 
 ```python
 from jwskate import SymmetricJwk, Jwt
@@ -366,8 +365,8 @@ print(jwt.headers)
 # {'alg': 'HS256', 'custom_header': 'custom_value', 'typ': 'CustomJWT', 'kid': 'symmetric_key1'}
 ```
 
-If, for testing purposes, you need to fully control which headers are included in the JWT, even if they are inconsistent,
-you can use `Jwt.sign_arbitrary()`:
+If, for testing purposes, you need to fully control which headers are included in the JWT,
+even if they are inconsistent, you can use `Jwt.sign_arbitrary()`:
 
 ```python
 from jwskate import SymmetricJwk, Jwt
@@ -393,16 +392,17 @@ print(jwt.headers)  # you asked for inconsistent headers, you have them:
 ### `Jwk` as thin wrapper around `cryptography` keys
 
 `Jwk` keys are just _thin_ wrappers around keys from the `cryptography` module, or, in the case of symmetric keys,
-around `bytes`. But, unlike `cryptography` keys, they present a consistent interface for signature
-creation/verification, key management, and encryption/decryption, regardless of the algorithm:
+around `bytes`.
+But, unlike `cryptography` keys, they present a consistent interface for signature creation/verification,
+key management, and encryption/decryption, regardless of the algorithm:
 
 - For signature generation and verification, use `Jwk.sign()` and `Jwk.verify()` respectively
 - For content encryption using a Key-Management alg and a symmetric Content-Encryption Key (CEK):
-  - use `Jwk.sender_key()` to generate and wrap or otherwise derive a Content Encryption Key
-  - use `Jwk.encrypt()` on that CEK to encrypt your data
+    - use `Jwk.sender_key()` to generate and wrap or otherwise derive a Content Encryption Key
+    - use `Jwk.encrypt()` on that CEK to encrypt your data
 - For decryption on the recipient side:
-  - use `Jwk.recipient_key()` to unwrap or otherwise derive the CEK
-  - use `Jwk.decrypt()` on that CEK to decrypt the encrypted data
+    - use `Jwk.recipient_key()` to unwrap or otherwise derive the CEK
+    - use `Jwk.decrypt()` on that CEK to decrypt the encrypted data
 
 Here is an example usage of signature and verification:
 
@@ -420,7 +420,8 @@ if not sig_key.verify(data, signature[:-7] + b"altered"):
 ```
 
 Here is an example of data encryption using a Key-Management alg and a Content-Encryption Key.
-This example uses a Symmetric Key, but the interface is the same with private/public keys (except that encryption must be done with the public key).
+This example uses a Symmetric Key, but the interface is the same with private/public keys
+(except that encryption must be done with the public key).
 
 ```python
 from jwskate import Jwk, EncryptionAlgs, KeyManagementAlgs
@@ -467,13 +468,14 @@ assert jwe.decrypt(key) == b"This is a secret message"
 ```
 
 The `Jwk` layer is so thin, that everywhere a key is required as parameter, you may pass either:
+
 - a `Jwk` instance,
 - or a `Mapping` (typically a `dict`) representing the JWK key,
-- a raw `cryptography` key instance, or a `bytes` if it is a symmetric key, but in that case, you must specify the `alg`
-to use, since that is not part of the key.
+- a raw `cryptography` key instance, or a `bytes` if it is a symmetric key, but in that case,
+    you must specify the `alg` to use, since that is not part of the key.
 
-As long as the provided key is suitable for the chosen algorithm, any of the above will work. Here is an example of
-encrypting JWE tokens with raw `cryptography` keys:
+As long as the provided key is suitable for the chosen algorithm, any of the above will work.
+Here is an example of encrypting JWE tokens with raw `cryptography` keys:
 
 ```python
 from jwskate import JweCompact
@@ -496,23 +498,26 @@ assert jwe.decrypt(key=eckey) == secret_message
 
 ### `Jwk` are `UserDict` instances
 
-JWK are specified as JSON objects, which are parsed as `dict` in Python. The `Jwk` class in `jwskate` is actually a
-`UserDict` subclass, which is very similar to a standard `dict`. So you can use it exactly like you would use a `dict`:
-you can access its members, dump it back as JSON, etc. The same is true for Signed or Encrypted Json Web tokens in JSON
-format. However, you cannot change the key cryptographic material, since that would lead to unusable keys.
+JWK are specified as JSON objects, which are parsed as `dict` in Python.
+The `Jwk` class in `jwskate` is actually a `UserDict` subclass, which is very similar to a standard `dict`.
+So you can use it exactly like you would use a `dict`: you can access its members, dump it back as JSON, etc.
+The same is true for Signed or Encrypted Json Web tokens in JSON format.
+However, you cannot change the key cryptographic material, since that would lead to unusable keys.
 
-Unfortunately, `UserDict` is not natively serializable with the default JSON dump. To workaround that, you may either
-use `Jwk.to_json()` / `JwkSet.to_json()` to get a JSON-serialized string, or `Jwk.to_dict()` / `JwkSet.to_dict()` to get
-a standard `dict`, that is serializable by the standard `json` module.
+Unfortunately, `UserDict` is not natively serializable with the default JSON dump.
+To workaround that, you may either use `Jwk.to_json()` / `JwkSet.to_json()` to get a JSON-serialized string,
+or `Jwk.to_dict()` / `JwkSet.to_dict()` to get a standard `dict`, that is serializable by the standard `json` module.
 
 ### JWA Wrappers
 
-You can use `cryptography` to do the cryptographic operations that are described in
-[JWA](https://www.rfc-editor.org/info/rfc7518), but since `cryptography` is a general purpose library, its usage is not
-straightforward and gives you plenty of options to carefully select and combine, leaving room for mistakes, errors and
-confusion. It also has a quite inconsistent API to handle the different key types and algorithms. To work around this,
-`jwskate` comes with a set of consistent wrappers that implement the exact JWA specifications, with minimum risk of
-mistakes.
+You can use `cryptography` to do the cryptographic operations
+that are described in [JWA](https://www.rfc-editor.org/info/rfc7518),
+but since `cryptography` is a general purpose library,
+its usage is not straightforward and gives you plenty of options to carefully select and combine,
+leaving room for mistakes, errors and confusion.
+It also has a quite inconsistent API to handle the different key types and algorithms.
+To work around this, `jwskate` comes with a set of consistent wrappers that implement the exact JWA specifications,
+with minimum risk of mistakes.
 
 Here is an example of using raw JWA wrappers:
 
@@ -545,20 +550,21 @@ assert cleartext == secret_message
 
 As advised in [JWT Best Practices][rfc8725] §3.1:
 
-For every signature verification method in `jwskate`, the expected signature(s) algorithm(s) must be specified. That is
-to avoid a security flaw where your application accepts tokens with a weaker encryption scheme than what your security
-policy mandates; or even worse, where it accepts unsigned tokens, or tokens that are symmetrically signed with an
-improperly used public key, leaving your application exposed to exploitation by attackers.
+For every signature verification method in `jwskate`, the expected signature(s) algorithm(s) must be specified.
+That is to avoid a security flaw where your application accepts tokens with a weaker encryption scheme than what your
+security policy mandates; or even worse, where it accepts unsigned tokens, or tokens that are symmetrically signed with
+an improperly used public key, leaving your application exposed to exploitation by attackers.
 
 To specify which signature algorithms are accepted, each signature verification method accepts, in order of preference:
 
-- an `alg` parameter which contains the expected algorithm, or an `algs` parameter which contains a list of acceptable
-  algorithms
-- the `alg` parameter from the signature verification `Jwk`, if present. This `alg` is the algorithm intended for use
-  with that key.
+- an `alg` parameter which contains the expected algorithm,
+  or an `algs` parameter which contains a list of acceptable algorithms
+- the `alg` parameter from the signature verification `Jwk`, if present.
+  This `alg` is the algorithm intended for use with that key.
 
-Note that you cannot use `alg` and `algs` at the same time. If your `Jwk` contains an `alg` parameter, and you provide
-an `alg` or `algs` which does not match that value, a `Warning` will be emitted.
+Note that you cannot use `alg` and `algs` at the same time.
+If your `Jwk` contains an `alg` parameter, and you provide an `alg` or `algs` which does not match that value,
+a `Warning` will be emitted.
 
 ## TODO
 

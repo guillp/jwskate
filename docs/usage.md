@@ -2,14 +2,13 @@
 
 To use `jwskate` in a project, you can import all exposed objects from the root module:
 
-```
+```python
 from jwskate import *
 ```
 
 # Cheat Sheet
 
 ## Generating new keys
-
 
 | Usage                    | Method                      |
 | ------------------------ | --------------------------- |
@@ -18,51 +17,48 @@ from jwskate import *
 
 ## Loading keys
 
-
 | From                                    | Method                                                                                                                                                                                                                          |
-|-----------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A JWK in Python dict                    | `jwk = Jwk({'kty': 'RSA', 'n': '...', ...})`                                                                                                                                                                                    |
 | A JWK in JSON formatted string          | `jwk = Jwk('{"kty": "RSA", "n": "...", ...}')`                                                                                                                                                                                  |
-| A `cryptography` key                     | `jwk = Jwk(cryptography_key)`                                                                                                                                                                                                   |
+| A `cryptography` key                    | `jwk = Jwk(cryptography_key)`                                                                                                                                                                                                   |
 | A public key in a PEM formatted string  | `jwk = Jwk.from_pem(`<br/>`'''-----BEGIN PUBLIC KEY----- MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAp0VYc2zc/6yNzQUSFprv`<br/>`... 3QIDAQAB`<br/>`-----END PUBLIC KEY----- '''`<br/>`)`                                        |
 | A private key in a PEM formatted string | `jwk = Jwk.from_pem(`<br/>`'''-----BEGIN PRIVATE KEY----- MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAp0VYc2zc/6yNzQUSFprv`<br/>`... 3QIDAQAB`<br/>`-----END PRIVATE KEY----- ''',`<br/> `password=b'password_if_any'`<br/> `)` |
 | A private key in a DER binary           | `jwk = Jwk.from_der(b'der_formatted_binary')`                                                                                                                                                                                   |
-
 
 ## Saving keys
 
 From an instance of a `Jwk` named `jwk`:
 
-
-| To                             | Method                              | Note                            |
-| ------------------------------ | ----------------------------------- | ------------------------------- |
+| To                             | Method                              | Note                             |
+| ------------------------------ | ----------------------------------- | -------------------------------- |
 | A JWK in Python dict           | `jwk` # Jwk is a dict subclass      | you may also do `dict(jwk)`      |
-| A JWK in JSON formatted string | `jwk.to_json()`                     |                                 |
-| A cryptography key             | `jwk.cryptography_key`              |                                 |
-| A PEM formatted string         | `jwk.to_pem(password="mypassword")` | password is optional            |
-| A symmetric key, as bytes      | `jwk.key`                           | only works with kty=oct         |
+| A JWK in JSON formatted string | `jwk.to_json()`                     |                                  |
+| A cryptography key             | `jwk.cryptography_key`              |                                  |
+| A PEM formatted string         | `jwk.to_pem(password="mypassword")` | password is optional             |
+| A symmetric key, as bytes      | `jwk.key`                           | only works with kty=oct          |
 | A JWKS                         | `jwk.as_jwks()`                     | will contain `jwk` as single key |
 
 ## Inspecting keys
-
 
 | Usage                    | Method                                                                                                                         | Returns                                                                                             |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
 | Check privateness        | `jwk.is_private()`                                                                                                             | `bool`                                                                                              |
 | Check symmetricness      | `jwk.is_symmetric()`                                                                                                           | `bool`                                                                                              |
-| Get Key Type             | `jwk.kty`                                                                                                                      | key type, as `str`                                                                                   |
-| Get Alg (if present)     | `jwk.alg`                                                                                                                      | intended algorithm identifier, as `str`                                                              |
-| Get Use                  | `jwk.use`                                                                                                                      | intended key use, if present, or deduced from `alg`                                                  |
+| Get Key Type             | `jwk.kty`                                                                                                                      | key type, as `str`                                                                                  |
+| Get Alg (if present)     | `jwk.alg`                                                                                                                      | intended algorithm identifier, as `str`                                                             |
+| Get Use                  | `jwk.use`                                                                                                                      | intended key use, if present, or deduced from `alg`                                                 |
 | Get Key Ops              | `jwk.key_ops`                                                                                                                  | intended key operations, if present,<br>or deduced from `use`, `kty`, privateness and symmetricness |
 | Get attributes           | `jwk['attribute']`<br>`jwk.attribute`                                                                                          | attribute value                                                                                     |
 | Get thumbprint           | `jwk.thumbprint()`<br>`jwk.thumbprint_uri()`                                                                                   | Computed thumbprint or thumbprint URI                                                               |
-| Get supported algorithms | `jwk.supported_signing_algorithms()`<br>`jwk.supported_key_management_algorithms()`<br>`jwk.supported_encryption_algorithms()` | List of supported algorithms identifiers, as `str`.                                                  |
+| Get supported algorithms | `jwk.supported_signing_algorithms()`<br>`jwk.supported_key_management_algorithms()`<br>`jwk.supported_encryption_algorithms()` | List of supported algorithms identifiers, as `str`.                                                 |
 
 # JWK
 
 ## Loading keys
 
-The `Jwk` class and its subclasses represent keys in JWK format. You can initialize a Jwk from:
+The `Jwk` class and its subclasses represent keys in JWK format.
+You can initialize a Jwk from:
 
 - a dict representing the JWK content, already parsed from JSON:
 
@@ -152,8 +148,9 @@ assert jwk.x == "WtjnvHG9b_IKBLn4QYTHz-AdoAiO_ork5LH1BL_5tyI"
 assert jwk["x"] == jwk.x
 ```
 
-Those will return the exact (usually base64url-encoded) value, exactly as expressed in the JWK. You can also get the
-real, decoded parameters with some special attributes, which depend on the key type (thus on the `Jwk` subclass):
+Those will return the exact (usually base64url-encoded) value, exactly as expressed in the JWK.
+You can also get the real, decoded parameters with some special attributes,
+which depend on the key type (thus on the `Jwk` subclass):
 
 ```python
 from jwskate import Jwk
@@ -176,11 +173,14 @@ The available special attributes vary depending on the key type.
 
 ## Generating keys
 
-`jwskate` can generate private keys from any of it supported key types. To generate a key, use `Jwk.generate()`. It just
-needs some hints to know what kind of key to generate, either an identifier for the algorithm that will be used with
-that key (`alg`), or a key type (`kty`). An `alg` is preferred, since it gives more hints to generate a key that is suitable
-for its purpose. Those hints include the Elliptic Curve to use, or the key size to generate. The specified `alg` will be part of the generated key, and will avoid having to
-specify the alg for every cryptographic operation you will perform with that key.
+`jwskate` can generate private keys from any of it supported key types.
+To generate a key, use `Jwk.generate()`.
+It just needs some hints to know what kind of key to generate,
+either an identifier for the algorithm that will be used with that key (`alg`), or a key type (`kty`).
+An `alg` is preferred, since it gives more hints to generate a key that is suitable for its purpose.
+Those hints include the Elliptic Curve to use, or the key size to generate.
+The specified `alg` will be part of the generated key,
+and will avoid having to specify the alg for every cryptographic operation you will perform with that key.
 
 ```python
 from jwskate import Jwk
@@ -204,8 +204,8 @@ rsa_jwk = Jwk.generate(kty="EC", alg="RS256")
 # ValueError: Incompatible `alg='RS256'` and `kty='EC'` parameters. `alg='RS256'` points to `kty='RSA'`.
 ```
 
-You can include additional parameters such as "use" or "key_ops", or custom parameters which will be included in the
-generated key:
+You can include additional parameters such as "use" or "key_ops",
+or custom parameters which will be included in the generated key:
 
 ```python
 from jwskate import Jwk
@@ -224,8 +224,8 @@ from jwskate import Jwk
 jwk = Jwk.generate(kty="oct", key_size=512)
 ```
 
-`jwskate` will warn you if the key size you specify is insufficient for the alg you are trying to use, or will raise an
-exception if it is not the mandatory key size for the alg:
+`jwskate` will warn you if the key size you specify is insufficient for the alg you are trying to use,
+or will raise an exception if it is not the mandatory key size for the alg:
 
 ```python
 from jwskate import Jwk
@@ -237,7 +237,8 @@ Jwk.generate(alg="A128KW", key_size=40)
 # ValueError: Key for A128KW must be exactly 128 bits. You should remove the `key_size` parameter to generate a key of the appropriate length.
 ```
 
-Note that keys generated by jwskate are always private. You can get the matching public key as described below.
+Note that keys generated by jwskate are always private.
+You can get the matching public key as described below.
 
 ## Private and Public Keys
 
@@ -258,8 +259,8 @@ private_jwk = Jwk(
 assert private_jwk.is_private
 ```
 
-You can get the public key that match a given private key with the `public_jwk()` method. It returns a new `Jwk`
-instance that does not contain the private parameters:
+You can get the public key that match a given private key with the `public_jwk()` method.
+It returns a new `Jwk` instance that does not contain the private parameters:
 
 ```python
 from jwskate import Jwk
@@ -278,8 +279,8 @@ assert "d" not in public_jwk  # "d" would contain the private key
 assert not public_jwk.is_private
 ```
 
-Note that Symmetric keys are always considered private, so calling `.public_jwk()` will raise a `ValueError`. You can
-know if a key is symmetric with `.is_symmetric`:
+Note that Symmetric keys are always considered private, so calling `.public_jwk()` will raise a `ValueError`.
+You can know if a key is symmetric with `.is_symmetric`:
 
 ```python
 from jwskate import Jwk
@@ -293,8 +294,9 @@ assert jwk.is_private
 
 ### to JSON
 
-`Jwk` instances are dicts, so you can serialize it to JSON in the usual ways (with Python `json` module or any other
-means). You can also use the `to_json()` convenience method to serialize a `Jwk`:
+`Jwk` instances are dicts, so you can serialize it to JSON in the usual ways
+(with Python `json` module or any other means).
+You can also use the `to_json()` convenience method to serialize a `Jwk`:
 
 ```python
 from jwskate import Jwk
@@ -334,8 +336,8 @@ assert str(cryptography_key.__class__) == "<class 'cryptography.hazmat.backends.
 
 ## Signing and verifying data
 
-You can sign arbitrary data, then validate the signature with a `Jwk` instance, using the `sign()` and `verify()`
-methods:
+You can sign arbitrary data, then validate the signature with a `Jwk` instance,
+using the `sign()` and `verify()` methods:
 
 ```python
 from jwskate import Jwk
@@ -388,29 +390,35 @@ assert jwk.decrypt(ciphertext, iv=iv, tag=tag, aad=aad) == data
 
 ## Key Management
 
-Encrypting/decrypting arbitrary data is never done using asymmetric keys. But it is possible to use Key Management
-algorithms with asymmetric keys to encrypt/decrypt or otherwise derive symmetric keys, which in turn can be used for
-encryption/decryption using symmetric encryption algorithms.
+Encrypting/decrypting arbitrary data is never done using asymmetric keys.
+But it is possible to use Key Management algorithms with asymmetric keys to encrypt/decrypt
+or otherwise derive symmetric keys, which in turn can be used
+for encryption/decryption using symmetric encryption algorithms.
 
-Some of those Key Management algorithms rely on key wrapping, where a randomly-generated symmetric key (called a Content
-Encryption Key or CEK) is itself encrypted with an asymmetric algorithm. Other algorithms rely on Diffie-Hellman, where
-the CEK is derived from a pair of keys: one public and the other private. Sender will use a generated private key and
-the recipient public key, while the recipient will use its private key and the sender public key. On both sides, the
-resulting CEK will be the same. It is also possible to use a symmetric key to encrypt the CEK with a symmetric
-algorithm, which is mostly used when the recipient is the same as the sender.
+Some of those Key Management algorithms rely on key wrapping, where a randomly-generated symmetric key
+(called a Content Encryption Key or CEK) is itself encrypted with an asymmetric algorithm.
+Other algorithms rely on Diffie-Hellman, where the CEK is derived from a pair of keys: one public and the other private.
+Sender will use a generated private key and the recipient public key,
+while the recipient will use its private key and the sender public key.
+On both sides, the resulting CEK will be the same.
+It is also possible to use a symmetric key to encrypt the CEK with a symmetric algorithm,
+which is mostly used when the recipient is the same as the sender.
 
-`jwskate` provides methods that make Key Management very easy. If you are the message sender, you must obtain the
-recipient public key, as a `Jwk` instance. You can then use the `sender_key()` method on that instance to generate an
-appropriate CEK. It needs the target encryption algorithm as parameter, and optionally the key management algorithm, if
-it is not specified in the recipient public key. It will return a tuple
-`(plaintext_message, encrypted_cek, extra_headers)`, with `plaintext_message` being the generated CEK (as an instance of
-`SymmetricJwk`), `encrypted_cek` is the wrapped CEK value (which can be empty for Diffie-Hellman based algorithms), and
-`extra_headers` a dict of extra headers that are required for the key management algorithm (for example, `epk` for
-ECDH-ES based algorithms),
+`jwskate` provides methods that make Key Management very easy.
+If you are the message sender, you must obtain the recipient public key, as a `Jwk` instance.
+You can then use the `sender_key()` method on that instance to generate an appropriate CEK.
+It needs the target encryption algorithm as parameter, and optionally the key management algorithm,
+if it is not specified in the recipient public key.
+It will return a tuple `(plaintext_message, encrypted_cek, extra_headers)`,
+with `plaintext_message` being the generated CEK (as an instance of `SymmetricJwk`),
+`encrypted_cek` is the wrapped CEK value
+(which can be empty for Diffie-Hellman based algorithms),
+and `extra_headers` a dict of extra headers that are required for the key management algorithm
+(for example, `epk` for ECDH-ES based algorithms),
 
-You can use `cleartext_cek` to encrypt your message with a given Encryption algorithm. You must then send
-`encrypted_cek` and `extra_headers` to your recipient, along with the encrypted message, and both Key Management and
-Encryption algorithms identifiers.
+You can use `cleartext_cek` to encrypt your message with a given Encryption algorithm.
+You must then send `encrypted_cek` and `extra_headers` to your recipient, along with the encrypted message,
+and both Key Management and Encryption algorithms identifiers.
 
 ```python
 from jwskate import Jwk
@@ -446,11 +454,14 @@ encrypted_message, iv, tag = plaintext_cek.encrypt(plaintext_message, enc=enc_al
 # tag: b'\xc4\xee\xcf`\xfa\\\x8e\x9dn\xc4>D\xd8\x1d\x8c\x1a'
 ```
 
-On recipient side, in order to decrypt the message, you will need to obtain the same symmetric CEK that was used to
-encrypt the message. That is done with `recipient_key()` on the recipient private key. You need to provide it with the
-`encrypted_cek` received from the sender (possibly empty for Diffie-Hellman based algorithms), the Key Management
-algorithm that is used to wrap the CEK, the Encryption algorithm that is used to encrypt/decrypt the message, and the
-eventual extra headers depending on the Key Management algorithm.
+On recipient side, in order to decrypt the message,
+you will need to obtain the same symmetric CEK that was used to encrypt the message.
+That is done with `recipient_key()` on the recipient private key.
+You need to provide it with the `encrypted_cek` received from the sender
+(possibly empty for Diffie-Hellman based algorithms),
+the Key Management algorithm that is used to wrap the CEK,
+the Encryption algorithm that is used to encrypt/decrypt the message,
+and the eventual extra headers depending on the Key Management algorithm.
 
 You can then use that CEK to decrypt the received message.
 
@@ -498,8 +509,9 @@ The `JwsCompact` class represents a syntactically valid JWS token in compact rep
 
 ## Parsing tokens
 
-To parse an existing Jws token and access its content (without validating the signature yet), you simply need to create
-an instance of `JwsCompact` with the serialized token as value:
+To parse an existing Jws token and access its content
+(without validating the signature yet),
+you simply need to create an instance of `JwsCompact` with the serialized token as value:
 
 ```python
 from jwskate import JwsCompact
@@ -588,8 +600,8 @@ The `JweCompact` class represents a syntactically valid JWE token.
 
 ## Parsing and decrypting JWE tokens
 
-Provide the serialized token value to `JweCompact`, then use `.decrypt()` with the private key to decrypt the token
-payload:
+Provide the serialized token value to `JweCompact`,
+then use `.decrypt()` with the private key to decrypt the token payload:
 
 ```python
 from jwskate import JweCompact
@@ -666,8 +678,8 @@ assert cek == {"kty": "oct", "k": "saH0gFSP4XM_tAP_a5rU9ooHbltwLiJpL4LLLnrqQPw"}
 
 ## Encrypting JWE tokens
 
-To encrypt a JWE token, use `JweCompact.encrypt()` with the plaintext, public key, key management alg (`alg`) and
-encryption alg (`enc`):
+To encrypt a JWE token, use `JweCompact.encrypt()` with the plaintext, public key,
+key management alg (`alg`) and encryption alg (`enc`):
 
 ```python
 from jwskate import JweCompact, Jwk
@@ -683,26 +695,28 @@ str(jwe)
 
 # JWT
 
-JWT tokens are JWS tokens which contain a JSON object as payload. Some attributes of this JSON object are standardised
-to represent the token issuer, audience, and lifetime.
+JWT tokens are JWS tokens which contain a JSON object as payload.
+Some attributes of this JSON object are standardised to represent the token issuer, audience, and lifetime.
 
-The `Jwt` class and its subclasses represent a syntactically valid Jwt token. It then allows to access the JWT content
-and verify its signature.
+The `Jwt` class and its subclasses represent a syntactically valid Jwt token.
+It then allows to access the JWT content and verify its signature.
 
-Note that a JWT token can optionally be encrypted. In that case, the signed JWT content will be the plaintext of a JWE
-token. Decrypting that JWE can then be achieved with the `JweCompact` class, then this plaintext can be manipulated with
-the `Jwt` class.
+Note that a JWT token can optionally be encrypted.
+In that case, the signed JWT content will be the plaintext of a JWE token.
+Decrypting that JWE can then be achieved with the `JweCompact` class,
+then this plaintext can be manipulated with the `Jwt` class.
 
 ## Parsing JWT tokens
 
-To parse an existing JWT token, simply initialize a `Jwt` with the token value as parameter. An instance of `Jwt`
-exposes all the JWT attributes, and a `verify_signature()` method just like `JwsCompact()`. Claims can be accessed
-either:
+To parse an existing JWT token, simply initialize a `Jwt` with the token value as parameter.
+An instance of `Jwt` exposes all the JWT attributes, and a `verify_signature()` method just like `JwsCompact()`.
+Claims can be accessed either:
 
 - with the `claims` attribute, which is a dict of the parsed JSON content
 - with subscription: `jwt['attribute']` does a key lookup inside the `claims` dict, just like `jwt.claims['attribute']`
-- with attribute access: `jwt.attribute` does the same as `jwt.claims['attribute']`. Note that attribute names
-  containing special characters are not accessible this way due to Python syntax for attribute names.
+- with attribute access: `jwt.attribute` does the same as `jwt.claims['attribute']`.
+  Note that attribute names containing special characters are not accessible this way due to Python syntax
+  for attribute names.
 - for standardised attributes, with a dedicated special attribute, which will parse and validate the attribute value.
   Example: `jwt.expires_at` returns a `datetime` initialised from the `exp` claim.
 
@@ -776,9 +790,10 @@ assert jwt.is_expired()
 
 ## Validating JWT tokens
 
-To validate a JWT token, verifying the signature is usually not enough. You probably want to validate the issuer,
-audience, expiration date, and other claims. To make things easier, use `SignedJwt.validate()`. It raises exceptions if
-one of the check fails:
+To validate a JWT token, verifying the signature is usually not enough.
+You probably want to validate the issuer, audience, expiration date, and other claims.
+To make things easier, use `SignedJwt.validate()`.
+It raises exceptions if one of the check fails:
 
 ```python
 from jwskate import Jwt
@@ -801,8 +816,9 @@ jwt.validate(jwk, issuer="https://myas.local", audience="client_id")
 
 ## Signing JWT tokens
 
-To sign a set of claims into a JWT, use `Jwt.sign()`. It takes the claims (as a dict), the signing key, and the
-signature alg to use (if the key doesn't have an 'alg' parameter).
+To sign a set of claims into a JWT, use `Jwt.sign()`.
+It takes the claims (as a dict), the signing key, and the signature alg to use
+(if the key doesn't have an 'alg' parameter).
 
 ```python
 from jwskate import Jwt, Jwk
@@ -817,8 +833,9 @@ print(jwt)
 
 ### JWT headers
 
-The default header will contain the signing algorithm identifier (alg) and the JWK Key Identifier (kid), if there was
-one in the used JWK. You can add additional headers by using the `extra_headers` parameter to `Jwt.sign()`:
+The default header will contain the signing algorithm identifier (alg) and the JWK Key Identifier (kid),
+if there was one in the used JWK.
+You can add additional headers by using the `extra_headers` parameter to `Jwt.sign()`:
 
 ```python
 from jwskate import Jwt, Jwk

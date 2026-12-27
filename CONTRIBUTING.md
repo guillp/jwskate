@@ -1,6 +1,7 @@
 # Contributing
 
-Contributions are welcome, and they are greatly appreciated! Every little bit helps, and credit will always be given.
+Contributions are welcome, and they are greatly appreciated!
+Every little bit helps, and credit will always be given.
 
 You can contribute in many ways:
 
@@ -8,7 +9,7 @@ You can contribute in many ways:
 
 ### Report Bugs
 
-Report bugs at https://github.com/guillp/jwskate/issues.
+Report bugs at <https://github.com/guillp/jwskate/issues>.
 
 If you are reporting a bug, please include:
 
@@ -18,22 +19,22 @@ If you are reporting a bug, please include:
 
 ### Fix Bugs
 
-Look through the GitHub issues for bugs. Anything tagged with "bug" and "help wanted" is open to whoever wants to
-implement it.
+Look through the GitHub issues for bugs.
+Anything tagged with "bug" and "help wanted" is open to whoever wants to implement it.
 
 ### Implement Features
 
-Look through the GitHub issues for features. Anything tagged with "enhancement" and "help wanted" is open to whoever
-wants to implement it.
+Look through the GitHub issues for features.
+Anything tagged with "enhancement" and "help wanted" is open to whoever wants to implement it.
 
 ### Write Documentation
 
-JsonWebSkate could always use more documentation, whether as part of the official JsonWebSkate docs, in docstrings, or
-even on the web in blog posts, articles, and such.
+JsonWebSkate could always use more documentation, whether as part of the official JsonWebSkate docs, in docstrings,
+or even on the web in blog posts, articles, and such.
 
 ### Submit Feedback
 
-The best way to send feedback is to file an issue at https://github.com/guillp/jwskate/issues.
+The best way to send feedback is to file an issue at <https://github.com/guillp/jwskate/issues>.
 
 If you are proposing a feature:
 
@@ -41,27 +42,28 @@ If you are proposing a feature:
 - Keep the scope as narrow as possible, to make it easier to implement.
 - Remember that this is a volunteer-driven project, and that contributions are welcome :)
 
-## Get Started!
+## Get Started
 
-Ready to contribute? Here's how to set up `jwskate` for local development.
+Ready to contribute?
+Here's how to set up `jwskate` for local development.
 
 1. Fork the `jwskate` repo on GitHub.
 2. Clone your fork locally
 
-```
+```console
     $ git clone git@github.com:your_name_here/jwskate.git
 ```
 
 3. Ensure [hatch](https://hatch.pypa.io/) is installed.
 4. Install dependencies and start your virtualenv:
 
-```
+```console
     $ hatch env create
 ```
 
 5. Create a branch for local development:
 
-```
+```console
     $ git checkout -b name-of-your-bugfix-or-feature
 ```
 
@@ -69,13 +71,13 @@ Now you can make your changes locally.
 
 6. When you're done making changes, check that your changes pass the tests:
 
-```
+```console
     $ hatch run test:test
 ```
 
 7. Commit your changes and push your branch to GitHub:
 
-```
+```console
     $ git add .
     $ git commit -m "Your detailed description of your changes."
     $ git push origin name-of-your-bugfix-or-feature
@@ -88,10 +90,11 @@ Now you can make your changes locally.
 Before you submit a pull request, check that it meets these guidelines:
 
 1. The pull request should include tests.
-2. If the pull request adds functionality, the docs should be updated. Put your new functionality into a function with a
-   docstring, and add the feature to the list in README.md.
-3. The pull request should work for Python 3.11+ and for PyPy. Check
-   https://github.com/guillp/jwskate/actions and make sure that the tests pass for all supported Python versions.
+2. If the pull request adds functionality, the docs should be updated.
+   Put your new functionality into a function with a docstring, and add the feature to the list in README.md.
+3. The pull request should work for Python 3.11+ and for PyPy.
+   Check <https://github.com/guillp/jwskate/actions> and make sure that the tests pass
+   for all supported Python versions.
 
 ## Making a Release
 
@@ -101,11 +104,11 @@ Releases are managed by the [release workflow](https://github.com/guillp/jwskate
 2. Merge the changes into `main`.
 3. Tag the release commit and push the tag:
 
-```
+```console
     $ git tag vX.Y.Z
     $ git push origin vX.Y.Z
 ```
 
-Pushing a `v*.*.*` tag runs the workflow, which verifies that the tag matches the package version, runs the test
-suite, creates the GitHub release (with the wheel and source tarball attached) and publishes the package on PyPI using
-trusted publishing.
+Pushing a `v*.*.*` tag runs the workflow, which verifies that the tag matches the package version, runs the test suite,
+creates the GitHub release (with the wheel and source tarball attached)
+and publishes the package on PyPI using trusted publishing.

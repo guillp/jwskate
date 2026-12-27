@@ -49,7 +49,7 @@ jobs:
         run: uv run pytest --cov=jwskate --cov-report=xml
 
       - name: Build documentation
-        run: uv run mkdocs build --strict
+        run: uv run zensical build
 
       - name: Build wheels and source tarball
         run: uv build

@@ -14,6 +14,7 @@ nav:
   #- history: history.md
 theme:
   name: material
+  variant: classic
   language: en
   #logo: assets/logo.png
   palette:
@@ -24,9 +25,6 @@ theme:
     - navigation.instant
     - navigation.tabs.sticky
 markdown_extensions:
-  - pymdownx.emoji:
-      emoji_index: !!python/name:material.extensions.emoji.twemoji
-      emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - pymdownx.critic
   - pymdownx.caret
   - pymdownx.mark
@@ -55,7 +53,7 @@ extra:
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/guillp/jwskate
-      name: Github
+      name: GitHub
     - icon: material/email
       link: "mailto:guill.p.linux@gmail.com"
 watch:

@@ -44,7 +44,7 @@ hooks = [
   {
     id = "rumdl-fmt",
     args = ["--only-code-block-tools"],
-    additional_dependencies = ["ruff==0.17.7"]
+    additional_dependencies = ["ruff==0.17.7", "shfmt-py"]
   }
 ]
 

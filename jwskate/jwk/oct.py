@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import warnings
-from typing import Any, SupportsBytes, cast
+from typing import TYPE_CHECKING, Any, SupportsBytes, cast
 
 from binapy import BinaPy
 from typing_extensions import override
@@ -27,12 +27,16 @@ from jwskate.jwa import (
     HS512,
     BaseAesKeyWrap,
     BaseHMACSigAlg,
+    BaseKeyManagementAlg,
     BaseSymmetricAlg,
     DirectKeyUse,
 )
 
 from .base import Jwk
 from .parameters import JwkParameter
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 
 class SymmetricJwk(Jwk):
@@ -52,7 +56,7 @@ class SymmetricJwk(Jwk):
 
     SIGNATURE_ALGORITHMS = {sigalg.name: sigalg for sigalg in [HS256, HS384, HS512]}
 
-    KEY_MANAGEMENT_ALGORITHMS = {
+    KEY_MANAGEMENT_ALGORITHMS: Mapping[str, type[BaseKeyManagementAlg]] = {
         keyalg.name: keyalg
         for keyalg in [
             A128KW,
